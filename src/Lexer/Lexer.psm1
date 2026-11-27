@@ -113,12 +113,14 @@ function Get-Tokens
                     Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '~' -Type Tilde
                 }
                 "'" {
+                    $Location = $State.Index
                     $String = Resolve-SingleQuotes -State $State -Line $Line
-                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme $String -Type SingleQuoteString
+                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme $String -Location $Location -Type SingleQuoteString
                 }
                 '"' {
+                    $Location = $State.Index
                     $String = Resolve-DoubleQuotes -State $State -Line $Line
-                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme $String -Type DoubleQuoteString
+                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme $String -Location $Location -Type DoubleQuoteString
                 }
                 default {} #TODO Throw Error
             }
@@ -160,9 +162,15 @@ function Add-Token
         [string]$FileName,
         [string]$Line,
         [string]$Lexeme,
+        [int]$Location=-1, #only tokens like strings need to do their own calculation, so use -1 as flag
         [TokenType]$Type
     )
-    $Location = $State.Index - $Lexeme.Length
+
+    if ($Location -eq -1)
+    {
+        $Location = $State.Index - $Lexeme.Length
+    }
+
     $Token = [Token]::new($Lexeme, $FileName, $Line, $Location, $Type)
 
     $State.Tokens.Add($Token)
