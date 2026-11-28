@@ -1,6 +1,6 @@
 # Journal
 
-### Total Time: 3hr 38min
+### Total Time: 6hr 6min
 
 ---
 
@@ -53,3 +53,22 @@ One final note is that I'm using System.Collections.Generic.List to store tokens
 
 
 ![Lexer Output](./journal_two_lexer_output.png)
+
+
+## Journal 4 - More tokens
+
+### Time: 2hr 38min
+
+The Lexer now has support for all the basic operators, as well as double and single quoted strings. Adding the operators was a fairly simple matter after having one operator was done. I could mostly copy and paste other lines, and just change what token it is handling. 
+
+
+Strings were a little bit harder. Due to escape codes being more complicated, I gave string handling their own files and functions. Single quoted strings were the simplest, as they only have to handle escaping the single quote and backslash. Double quotes, however, have to handle variable and command expansions. To allow this, I had to change the Token class so it stores the Lexeme using a generic type, not a string, allowing double quoted strings to use a List to store each part of the string. 
+
+
+At this point, everything was going fairly well. I had operators, single quoted string, and expansion free double quoted strings. However, while implementing the list-based expansion handling, I ran into a problem that took me quite a while to debug. When the tokens were being printed, double quoted string that had expansions had eight extra spaces tacked onto the beginning of the lexeme. I started by reading and testing the Lexer code, but couldn't see anywhere eight spaces could be added. During this debugging process, I also learned a little bit more about the quirks in PowerShell. Based on how PowerShell was acting, I suspect that for each session it caches all modules that are not the main file, as I would regularly have to kill the terminal to see the affect of my changes on the Lexer. Killing the terminal has started to become a habitually first debugging step, but when I was first realising this, I would often try a bunch of changes to figure out why the result I wanted wasn't working, before realising that my code was right, it just wasn't being run. After a while, I decided to move on from the looking at the processing code, and started analysing the actual Token output. From this I realised that the lexeme was a string not a list... As it turns out, when I made the lexeme variable generic in the Token class, I forgot to change the Add-Token function, causing PowerShell to cast my List to a string, which appears to have added the extra spaces. With that out of the way, double quoted string can be processed, finishing up special character handling.
+
+
+This session took a while, but a large chunk of the Lexer is implemented, with commands being next on the list.
+
+
+![Lexer Output](./journal_four_lexer_output.png)
