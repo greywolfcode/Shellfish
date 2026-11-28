@@ -72,6 +72,9 @@ enum TokenType
     Slash
     Ampersand
     Tilde
+
+    #spacing
+    Newline
 }
 
 class Token 

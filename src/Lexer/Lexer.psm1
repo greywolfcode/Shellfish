@@ -107,6 +107,9 @@ function Get-Tokens
             '~' {
                 Add-Token -State $State -FileName $FileName -File $File -Lexeme '~' -Type Tilde
             }
+            {$_ -in "`r`n", '`n'} {
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme '~' -Type Tilde
+            }
             "'" {
                 $Location = $State.Index
                 $String = Resolve-SingleQuotes -State $State -File $File
