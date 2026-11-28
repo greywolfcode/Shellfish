@@ -78,14 +78,14 @@ class Token
 {
     $Lexeme
     [string]$FileName
-    [string]$Line
+    [string]$File
     [int]$Location
     [TokenType]$Type
 
-     Token($Lexeme, [string]$FileName, [string]$Line, [int]$Location, [TokenType]$Type) {
+     Token($Lexeme, [string]$FileName, [string]$File, [int]$Location, [TokenType]$Type) {
         $this.Lexeme = $Lexeme
         $this.FileName = $FileName
-        $this.Line = $Line
+        $this.File = $File
         $this.Location = $Location
         $this.Type = $Type
     }

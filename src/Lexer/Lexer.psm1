@@ -19,111 +19,105 @@ function Get-Tokens
         Tokens = [System.Collections.Generic.List[Token]]::new()
     }
 
-    $Lines = $File -split "`n"
-
-    foreach ($Line in $Lines)
-    {   
-        $State.Index = 0 #parsing line by line, so index needs to reset
-        while ($State.Index -le $Line.Length)
+    while ($State.Index -le $File.Length)
+    {
+        $CurrentChar = Get-Next -State $State -File $File
+        
+        switch  -CaseSensitive ($CurrentChar) 
         {
-            $CurrentChar = Get-Next -State $State -Line $Line
-            
-            switch  -CaseSensitive ($CurrentChar) 
-            {
-                '#' {$State.Index = $Line.Length}
-                '&' {
-                    if (Test-Next -State $State -Line $Line -Char '&') 
-                    {
-                        Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '&&' -Type And
-                    } 
-                    else 
-                    {
-                        Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '&' -Type Ampersand
-                    }
+            '#' {$State.Index = $File.Length}
+            '&' {
+                if (Test-Next -State $State -File $File -Char '&') 
+                {
+                    Add-Token -State $State -FileName $FileName -File $File -Lexeme '&&' -Type And
+                } 
+                else 
+                {
+                    Add-Token -State $State -FileName $FileName -File $File -Lexeme '&' -Type Ampersand
                 }
-                '|' {
-                    if (Test-Next -State $State -Line $Line -Char '|') 
-                    {
-                        Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '||' -Type Or
-                    } 
-                    else 
-                    {
-                        Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '|' -Type Pipe
-                    }
-                }
-                '*' {
-                    if (Test-Next -State $State -Line $Line -Char '*') 
-                    {
-                        Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '**' -Type DoubleAsterisk
-                    } 
-                    else 
-                    {
-                        Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '*' -Type Asterisk
-                    }
-                }
-                '>' {
-                    if (Test-Next -State $State -Line $Line -Char '>') 
-                    {
-                        Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '>>' -Type AppendStdOut
-                    } 
-                    elseif (Test-Next -State $State -Line $Line -Char '?') 
-                    {
-                        Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '>?' -Type NoClobberWrite 
-                    } 
-                    else 
-                    {
-                        Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '>' -Type Write
-                    }
-                }
-                '<' {
-                    if (Test-Next -State $State -Line $Line -Char '?') 
-                    {
-                        Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '<?' -Type ReadOrNull 
-                    } 
-                    else 
-                    {
-                        Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '<' -Type Read
-                    }
-                }
-                '$' {
-                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '$' -Type DollarSign
-                }
-                '(' {
-                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '(' -Type LeftRoundBracket
-                }
-                ')' {
-                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme ')' -Type RightRoundBracket
-                }
-                '[' {
-                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '[' -Type LeftSquareBracket
-                }
-                ']' {
-                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme ']' -Type RightSquareBracket
-                }
-                '{' {
-                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '{' -Type LeftCurlyBracket
-                }
-                '}' {
-                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '}' -Type RightCurlyBracket
-                }
-                ';' {
-                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme ';' -Type SemiColon
-                }
-                '~' {
-                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme '~' -Type Tilde
-                }
-                "'" {
-                    $Location = $State.Index
-                    $String = Resolve-SingleQuotes -State $State -Line $Line
-                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme $String -Location $Location -Type SingleQuoteString
-                }
-                '"' {
-                    $Location = $State.Index
-                    $String = Resolve-DoubleQuotes -State $State -Line $Line
-                    Add-Token -State $State -FileName $FileName -Line $Line -Lexeme $String -Location $Location -Type DoubleQuoteString
-                }
-                default {} #TODO Throw Error
             }
+            '|' {
+                if (Test-Next -State $State -File $File -Char '|') 
+                {
+                    Add-Token -State $State -FileName $FileName -File $File -Lexeme '||' -Type Or
+                } 
+                else 
+                {
+                    Add-Token -State $State -FileName $FileName -File $File -Lexeme '|' -Type Pipe
+                }
+            }
+            '*' {
+                if (Test-Next -State $State -File $File -Char '*') 
+                {
+                    Add-Token -State $State -FileName $FileName -File $File -Lexeme '**' -Type DoubleAsterisk
+                } 
+                else 
+                {
+                    Add-Token -State $State -FileName $FileName -File $File -Lexeme '*' -Type Asterisk
+                }
+            }
+            '>' {
+                if (Test-Next -State $State -File $File -Char '>') 
+                {
+                    Add-Token -State $State -FileName $FileName -File $File -Lexeme '>>' -Type AppendStdOut
+                } 
+                elseif (Test-Next -State $State -File $File -Char '?') 
+                {
+                    Add-Token -State $State -FileName $FileName -File $File -Lexeme '>?' -Type NoClobberWrite 
+                } 
+                else 
+                {
+                    Add-Token -State $State -FileName $FileName -File $File -Lexeme '>' -Type Write
+                }
+            }
+            '<' {
+                if (Test-Next -State $State -File $File -Char '?') 
+                {
+                    Add-Token -State $State -FileName $FileName -File $File -Lexeme '<?' -Type ReadOrNull 
+                } 
+                else 
+                {
+                    Add-Token -State $State -FileName $FileName -File $File -Lexeme '<' -Type Read
+                }
+            }
+            '$' {
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme '$' -Type DollarSign
+            }
+            '(' {
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme '(' -Type LeftRoundBracket
+            }
+            ')' {
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme ')' -Type RightRoundBracket
+            }
+            '[' {
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme '[' -Type LeftSquareBracket
+            }
+            ']' {
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme ']' -Type RightSquareBracket
+            }
+            '{' {
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme '{' -Type LeftCurlyBracket
+            }
+            '}' {
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme '}' -Type RightCurlyBracket
+            }
+            ';' {
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme ';' -Type SemiColon
+            }
+            '~' {
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme '~' -Type Tilde
+            }
+            "'" {
+                $Location = $State.Index
+                $String = Resolve-SingleQuotes -State $State -File $File
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme $String -Location $Location -Type SingleQuoteString
+            }
+            '"' {
+                $Location = $State.Index
+                $String = Resolve-DoubleQuotes -State $State -File $File
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme $String -Location $Location -Type DoubleQuoteString
+            }
+            default {} #TODO Throw Error
         }
     }
 
@@ -134,21 +128,21 @@ function Get-Next
 {
     param (
         [PSCustomObject]$State,
-        [string]$Line
+        [string]$File
     )
 
     $State.Index += 1
-    return $Line[($State.Index - 1)]
+    return $File[($State.Index - 1)]
 }
 function Test-Next
 {
     param (
         [PSCustomObject]$State,
-        [string]$Line,
+        [string]$File,
         [string]$Char
     )
 
-    if ($Line[($State.Index)] -eq $Char)
+    if ($File[($State.Index)] -eq $Char)
     {
         $State.Index += 1
         return $true
@@ -160,7 +154,7 @@ function Add-Token
     param (
         [PSCustomObject]$State,
         [string]$FileName,
-        [string]$Line,
+        [string]$File,
         $Lexeme,
         [int]$Location=-1, #only tokens like strings need to do their own calculation, so use -1 as flag
         [TokenType]$Type
@@ -171,7 +165,7 @@ function Add-Token
         $Location = $State.Index - $Lexeme.Length
     }
 
-    $Token = [Token]::new($Lexeme, $FileName, $Line, $Location, $Type)
+    $Token = [Token]::new($Lexeme, $FileName, $File, $Location, $Type)
 
     $State.Tokens.Add($Token)
 }

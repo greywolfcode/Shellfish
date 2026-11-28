@@ -7,22 +7,22 @@ function Resolve-SingleQuotes
 {
     param (
         [PSCustomObject]$State,
-        [string]$Line
+        [string]$File
     )
 
     $String = [System.Text.StringBuilder]::new()
 
-    while (($State.Index -le $Line.Length) -and (-not (Test-Next -State $State -Line $Line -Char "'")))
+    while (($State.Index -le $File.Length) -and (-not (Test-Next -State $State -File $File -Char "'")))
     {
-        $Char = Get-Next -State $State -Line $Line
+        $Char = Get-Next -State $State -File $File
 
         if ($Char -eq '\')
         {
-            if (Test-Next -State $State -Line $Line -Char "'")
+            if (Test-Next -State $State -File $File -Char "'")
             {
                 $null = $String.Append("'")
             }
-            elseif (Test-Next -State $State -Line $Line -Char "\") #needs to be seperate from else calsue so the index is incremented
+            elseif (Test-Next -State $State -File $File -Char "\") #needs to be seperate from else calsue so the index is incremented
             {
                 $null = $String.Append("\")
             }
