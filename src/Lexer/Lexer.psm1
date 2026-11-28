@@ -161,7 +161,7 @@ function Add-Token
         [PSCustomObject]$State,
         [string]$FileName,
         [string]$Line,
-        [string]$Lexeme,
+        $Lexeme,
         [int]$Location=-1, #only tokens like strings need to do their own calculation, so use -1 as flag
         [TokenType]$Type
     )
