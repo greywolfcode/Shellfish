@@ -56,7 +56,7 @@ function Resolve-Escape
                 (Test-Next -State $State -File $File -Char '"') -or
                 (Test-Next -State $State -File $File -Char "'"))
         {
-            return Get-Current -State $State -File $File
+            return Get-Previous -State $State -File $File
         }
 
         <#----Single charachter escape charachters that return a different characher----#>
