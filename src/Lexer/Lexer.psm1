@@ -156,7 +156,7 @@ function Test-Next
         [string]$Char
     )
 
-    if ($File[($State.Index)] -eq $Char)
+    if ($File[($State.Index)] -ceq $Char)
     {
         $State.Index += 1
         return $true
