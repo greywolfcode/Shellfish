@@ -172,6 +172,15 @@ function Get-Current
 
     return $File[($State.Index)]
 }
+function Get-Previous
+{
+    param (
+        [PSCustomObject]$State,
+        [string]$File
+    )
+
+    return $File[($State.Index - 1)]
+}
 function Add-Token
 {
     param (

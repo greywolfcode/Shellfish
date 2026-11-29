@@ -133,11 +133,11 @@ function Resolve-Escape
                 (Test-Next -State $State -File $File -Char '1'))
         {
 
-            $Chars = @((Get-Current -State $State -File $File))
-            foreach ($i in 0..1) #first value already added to array, so onyl 2 times
+            $Chars = @()
+            $Chars += (Get-Previous -State $State -File $File)
+            foreach ($i in 0..1) #first value already added to array, so only 2 times
             {
-                $Char = Get-Next -State $State -File $File
-                
+                $Char = Get-Next -State $State -File $File   
 
                 if ((Test-Next -State $State -File $File -Char '`n'))
                 {
