@@ -96,29 +96,35 @@ function Resolve-Escape
         elseif ((Test-Next -State $State -File $File -Char 'x') -or  #\xHH
                 (Test-Next -State $State -File $File -Char 'X'))
         {
-            $Char0 = Get-Next -State $State -File $File
+            $Chars = @()
 
-            if (-not (Test-Hex -String $Char0))
+            foreach ($i in 0..1)
             {
-                #TODO throw error for invalid escape code
-                return $null
-            }
-
-            if ($State.Index -le $File.Length)
-            {
-                $Char1 = Get-Next -State $State -File $File
-                if (($Char1 -eq " ") -or ($Char1 -eq "`n") -or ($Char1 -eq "`r"))
+                $Char = Get-Next -State $State -File $File
+                if ((Test-Next -State $State -File $File -Char '`n'))
                 {
-                    $Char0 = ""
+                    break
                 }
-                elseif (-not (Test-Hex -String $Char1))
+                elseif (Test-Next -State $State -File $File -Char '`r')
+                {
+                    #don't actually need the output, just need to remove the newline if it is crlf
+                    Test-Next -State $State -File $File -Char '`n'
+                    break
+                }
+                elseif ((Test-Next -State $State -File $File -Char ' '))
+                {
+                    break
+                }
+                elseif (-not (Test-Hex -String $Char))
                 {
                     #TODO throw error for invalid escape code
                     return $null
                 }
+
+                $Chars += $Char
             }
 
-            $HexString = "$Char0$Char0" #merge numbers into single string
+            $HexString = -join $Chars #merge numbers into single string
 
             #use .net functions to covnert to byte array, then to string
             return [System.Text.Encoding]::UTF8.GetString([Convert]::FromHexString($HexString))
@@ -126,36 +132,37 @@ function Resolve-Escape
          elseif ((Test-Next -State $State -File $File -Char '0') -or  #\ooo
                 (Test-Next -State $State -File $File -Char '1'))
         {
-            $Char0 = Get-Current -State $State -File $File
 
-            if ($State.Index -le $File.Length)
+            $Chars = @((Get-Current -State $State -File $File))
+            foreach ($i in 0..1) #first value already added to array, so onyl 2 times
             {
-                $Char1 = Get-Next -State $State -File $File
-                if (($Char1 -eq " ") -or ($Char1 -eq "`n") -or ($Char1 -eq "`r"))
+                $Char = Get-Next -State $State -File $File
+                
+
+                if ((Test-Next -State $State -File $File -Char '`n'))
                 {
-                    $Char1 = ""
+                    break
                 }
-                elseif (-not (Test-Octal -String $Char1))
+                elseif (Test-Next -State $State -File $File -Char '`r')
+                {
+                    #don't actually need the output, just need to remove the newline if it is crlf
+                    Test-Next -State $State -File $File -Char '`n'
+                    break
+                }
+                elseif ((Test-Next -State $State -File $File -Char ' '))
+                {
+                    break
+                }
+                elseif (-not (Test-Octal -String $Char))
                 {
                     #TODO throw error for invalid escape code
                     return $null
                 }
-            }
-            if ($State.Index -le $File.Length)
-            {
-                $Char2 = Get-Next -State $State -File $File
-                if (($Char2 -eq " ") -or ($Char2 -eq "`n") -or ($Char2 -eq "`r"))
-                {
-                    $Char2 = ""
-                }
-                elseif (-not (Test-Octal -String $Char2))
-                {
-                    #TODO throw error for invalid escape code
-                    return $null
-                }
+
+                $Chars += $Char
             }
 
-            $OctalString = "$Char0$Char1$Char2" #merge numbers into single string
+            $OctalString = -join $Chars #merge numbers into single string
 
             #use .net functions to covnert to byte and cast to byte array, then to string
             return [System.Text.Encoding]::UTF8.GetString([byte[]][Convert]::ToByte($OctalString, 8))
