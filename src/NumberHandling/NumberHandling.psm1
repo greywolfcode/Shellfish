@@ -18,5 +18,5 @@ function Test-Octal
         [string]$String
     )
 
-    return $String -match '^[0-9]+$'
+    return $String -match '^[0-7]+$'
 }
