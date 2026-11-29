@@ -11,6 +11,7 @@ enum TokenType
     #commands
     Command
     Flag     # called switch in fish docs, but is "Switch" is keyword in PowerShell
+    String
 
     SingleQuoteString
     DoubleQuoteString

@@ -5,6 +5,8 @@
 
 . "$PSScriptRoot\Private\Resolve-SingleQuotes.ps1"
 . "$PSScriptRoot\Private\Resolve-DoubleQuotes.ps1"
+. "$PSScriptRoot\Private\Resolve-Escape.ps1"
+
 
 function Get-Tokens 
 {
@@ -120,6 +122,15 @@ function Get-Tokens
                 $String = Resolve-DoubleQuotes -State $State -File $File
                 Add-Token -State $State -FileName $FileName -File $File -Lexeme $String -Location $Location -Type DoubleQuoteString
             }
+            '\' {
+                $Location = $State.Index
+                $Value = Resolve-Escape -State $State -File $File
+
+                if ($null -ne $Value) #null returned when escape does not creat new token (i.e making multiline commands with \)
+                {
+                    Add-Token -State $State -FileName $FileName -File $File -Lexeme $Value -Location $Location -Type String
+                }
+            }
             default {} #TODO Throw Error
         }
     }
@@ -151,6 +162,15 @@ function Test-Next
         return $true
     }
     return $false
+}
+function Get-Current
+{
+    param (
+        [PSCustomObject]$State,
+        [string]$File
+    )
+
+    return $File[($State.Index)]
 }
 function Add-Token
 {
