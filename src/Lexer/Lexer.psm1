@@ -4,6 +4,7 @@
 #>
 
 using module ..\DataStorage\DataStorage.psd1
+using module ..\ErrorHandler\ErrorHandler.psd1
 
 . "$PSScriptRoot\Private\Resolve-SingleQuotes.ps1"
 . "$PSScriptRoot\Private\Resolve-DoubleQuotes.ps1"
@@ -54,7 +55,8 @@ function Get-Tokens
 {
     param (
         [string]$File,
-        [string]$FileName
+        [string]$FileName,
+        [ErrorHandler]$ErrorHandler 
     )
     #create state
     $State = [PSCustomObject]@{
@@ -177,7 +179,7 @@ function Get-Tokens
 
                     if ($CurrentChar -eq "\")
                     {
-                        $Value = Resolve-Escape -State $State -File $File
+                        $Value = Resolve-Escape -State $State -File $File -FileName $FileName -ErrorHandler $ErrorHandler
     
                         if ($null -ne $Value) #null returned when escape does not create new token (i.e making multiline commands with \)
                         {
@@ -196,7 +198,7 @@ function Get-Tokens
                         }
                         elseif (Test-Next -State $State -File $File -Char "\")
                         {
-                            $Value = Resolve-Escape -State $State -File $File
+                            $Value = Resolve-Escape -State $State -File $File -FileName $FileName -ErrorHandler $ErrorHandler
     
                             if ($null -ne $Value) #null returned when escape does not create new token (i.e making multiline commands with \)
                             {
@@ -205,7 +207,7 @@ function Get-Tokens
                         }
                         else 
                         {
-                           [void] $String.Append((Get-Next -State $State -File $File -Char "\"))   
+                           [void] $String.Append((Get-Next -State $State -File $File -FileName $FileName))   
                         }
                     }
                 }

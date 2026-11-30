@@ -81,7 +81,14 @@ else
   while ($true)
   {
     $Code = Read-Host "> "
-    $Tokens = Get-Tokens -File $Code -FileName ""
+    $Tokens = Get-Tokens -File $Code -FileName "" -ErrorHandler $ErrorHandler
+
+    #skip nexts step if had error
+    if ($ErrorHandler.HadError)
+    {
+      continue;
+    }
+
     Write-Output $Tokens
   }
 }

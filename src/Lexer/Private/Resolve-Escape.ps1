@@ -3,13 +3,16 @@
     Function for lexing escape codes
 #>
 
-Import-Module "$PSScriptRoot\..\..\DataStorage\DataStorage.psd1"
+using module ..\..\ErrorHandler\ErrorHandler.psd1
+using module ..\..\DataStorage\DataStorage.psd1
 
 function Resolve-Escape
 {
     param (
         [PSCustomObject]$State,
-        [string]$File
+        [string]$File,
+        [string]$FileName,
+        [ErrorHandler]$ErrorHandler 
     )
 
     while (($State.Index -le $File.Length))
@@ -117,7 +120,7 @@ function Resolve-Escape
                 }
                 elseif (-not (Test-Hex -String $Char))
                 {
-                    #TODO throw error for invalid escape code
+                    $ErrorHandler.ReportError($File, $FileName, $State.Index, "Invalid escape code")
                     return $null
                 }
 
@@ -155,7 +158,7 @@ function Resolve-Escape
                 }
                 elseif (-not (Test-Octal -String $Char))
                 {
-                    #TODO throw error for invalid escape code
+                    $ErrorHandler.ReportError($File, $FileName, $State.Index, "Invalid escape code")
                     return $null
                 }
 
@@ -190,7 +193,7 @@ function Resolve-Escape
                 }
                 elseif (-not (Test-Hex -String $Char))
                 {
-                    #TODO throw error for invalid escape code
+                    $ErrorHandler.ReportError($File, $FileName, $State.Index, "Invalid escape code")
                     return $null
                 }
 
@@ -226,7 +229,7 @@ function Resolve-Escape
                 }
                 elseif (-not (Test-Hex -String $Char))
                 {
-                    #TODO throw error for invalid escape code
+                    $ErrorHandler.ReportError($File, $FileName, $State.Index, "Invalid escape code")
                     return $null
                 }
 
@@ -279,7 +282,7 @@ function Resolve-Escape
                 '_' {return '`u{1F}'}
 
                 default {
-                    #TODO throw error
+                    $ErrorHandler.ReportError($File, $FileName, $State.Index, "Invalid escape code")
                     return $null
                 }
             }
