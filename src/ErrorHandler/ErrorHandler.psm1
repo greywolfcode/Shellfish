@@ -65,9 +65,8 @@ class ErrorHandler
         }
 
         #find end of line
-        for ($i = $Location; $i -le $File.Length; $i++)
+        for (; $LineEnd -le $File.Length -1; $LineEnd++)
         {
-            LineEnd++;
             if ($File[$i] -eq '\n')
             {
                 break;
@@ -77,7 +76,8 @@ class ErrorHandler
         #input final data
         $Data.LineNum = $NewLines
         $Data.Offset = $Location - $LineStart
-        $Data.Line = $File.Substring($LineStart, $LineEnd - $LineStart)
+
+        $Data.Line = $File.Substring($LineStart, ($LineEnd - $LineStart))
 
         return $Data
     }
