@@ -16,6 +16,8 @@ Path to your Fish shell script
 #>
 
 using module ".\Lexer\Lexer.psd1"
+using module ".\ErrorHandler\ErrorHandler.psd1"
+
 
 [CmdletBinding(PositionalBinding=$false)]
 #define parameters
@@ -27,7 +29,7 @@ param (
   [string]$InputPath
   )
 
-Import-Module -Name "$PSScriptRoot\Lexer\Lexer.psd1"
+
 
 if ($Help)
 {
@@ -74,6 +76,8 @@ elseif ($InputPath -ne "")
 # Run REPL
 else 
 {
+  $ErrorHandler = [ErrorHandler]::new()
+
   while ($true)
   {
     $Code = Read-Host "> "
