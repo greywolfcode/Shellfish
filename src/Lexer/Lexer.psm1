@@ -8,6 +8,46 @@
 . "$PSScriptRoot\Private\Resolve-Escape.ps1"
 
 
+$Keywords = @{
+    "function" = Func
+    "if" = IfStmt
+    "else" = ElseStmt
+    "and" = And 
+    "or" = Or
+    "not" = Not 
+    "switch" = SwitchStmt
+    "case" = CaseStmt 
+    "while" = WhileStmt 
+    "for" = ForStmt 
+    "in" = InExpr
+    "break" = BreakStmt
+    "continue" = ContinueStmt
+    "end" = EndStmt
+}
+
+$EndStringChars  = @(
+    "#"
+    "&"
+    "|"
+    "*"
+    "<"
+    ">"
+    "$"
+    "("
+    ")"
+    "{"
+    "}"
+    "["
+    "]"
+    "`n"
+    "`r"
+    ";"
+    "~"
+    "'"
+    '"'
+)
+
+
 function Get-Tokens 
 {
     param (
