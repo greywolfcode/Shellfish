@@ -1,6 +1,6 @@
 # Journal
 
-### Total Time: 6hr 6min
+### Total Time: 8hr 55min
 
 ---
 
@@ -72,3 +72,28 @@ This session took a while, but a large chunk of the Lexer is implemented, with c
 
 
 ![Lexer Output](./journal_four_lexer_output.png)
+
+
+## Journal 5 - Escape Codes
+
+### 2hr 49min
+
+I didn't originally intend to have a separate session for escape codes, but they took far longer than I had originally anticipated. There are a lot of escape codes, so I separated the Resolve-Escape function into its own file for better organisation. Although the entire function is made of a large if-elseif-else block, I have divided it into some main sections of similar types of codes.
+
+
+This first section handles the newline based escapes. In fish, a backslash and then a newline just removes the newline entirely. There are a couple occasions where I want no token to be added, so I made the function return null, and placed a null check in the Lexer before creating a new Token. This section is very simple, just checking for a newline and returning null, but there is an interesting compatibility note here. As fish is meant for Unix based systems, it only escapes on a linefeed. As part of the purpose of this project is to make a fish shell that works well on Windows, I had to decide if I should remove CRLF or jut LF. (fish does have a section for installing on Windows on its website, but all of its options are ways of running Linux/Unix apps on Windows, not a Windows native app.) I ultimately decided that I should remove the newline on CRLF and LF to make the shell more Windows compatible. This does mean that it will remove an escaped carriage return, but there isn't an easy way to type carriage returns anyway, so I doubt it will cause an issue for other scripts.
+
+
+The second section are escape coeds that escape special characters, such as \', \;, and \$. This was actually the first section that I made, but the last one to be functional. I originally used a switch statement for escape codes, but I wasn't getting output, so I switched to a large if statement instead. This still didn't work, so I eventually just moved on. As it turns out, the problem was how the Test-next and Get-Current functions were altering the state. Test-Next was originally made for lexing tokens such as "&" and "&&", and in that job I needed it to increment the index if it found the right token. However, in this situation, I actually wanted to return the character that it was finding. To fix this, I created a Get-Previous function, which solved the problem completely.
+
+
+The third section is the more "typical" escape characters, such as \n and \t. PowerShell uses the backtick (`) for escape codes, but other than that it was a simple one to one translation. This was the simplest section by far.
+
+
+The final section are the Unicode escape codes, which take in numbers and return the specified Unicode character. This section took a while, mostly because I wanted this to work smoothly. I have actually written an escape code parser before, but it was a hacked together parser. For this one, I wanted it to be easier to read, and be more solid. One of the ways i tried to do this was by how I collected the values specifying the Unicode character. In my other escape parser, I used a bunch of stacked if statements and separate variables to get each character. I originally did that for this project, but switched it to using a for loop (for specific number of characters) and an array, as it meant less copy and pasted code, so hopefully less bugs. This section was also the fist time I used the debugger. As it happened I had placed these sections is the wrong lock so they never got run, which I only realised once I started stepping through the code.
+
+
+With this session, escape codes are functional and hopefully the lexer will be finished soon.
+
+
+![Lexer Output](./journal_five_escape_codes.png)
