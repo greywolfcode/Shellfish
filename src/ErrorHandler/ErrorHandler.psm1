@@ -26,13 +26,13 @@ class ErrorHandler
 
         $Data = [ErrorHandler]::GetLineData($File, $Location)
 
-        Write-Error $Message
+        [Console]::Error.WriteLine($Message)
         if ($File -ne "") #only print line information when script is run from a file
         {
-            Write-Error "$($Filename) (line $($Data.LineNum))"
+            [Console]::Error.WriteLine("$($Filename) (line $($Data.LineNum))")
         }
-        Write-Error $Data.Line 
-        Write-Error "$(' ' * $Data.Offset)^"
+        [Console]::Error.WriteLine($Data.Line )
+        [Console]::Error.WriteLine("$(' ' * $Data.Offset)^")
 
         return 
     }
