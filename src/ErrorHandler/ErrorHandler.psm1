@@ -15,15 +15,21 @@ class ErrorHandler
 
     [void] ReportError([Token]$Token, [string]$Message) 
     {
+        $this.ReportError($Token.File, $Token.FileName, $Token.Location, $Message)
+
+        return 
+    }
+    [void] ReportError([string]$File, [string]$FileName, [int]$Location, [string]$Message) 
+    {
         #flag to tell the shell not to do next stage
         $this.HadError = $true
 
-        $Data = [ErrorHandler]::GetLineData($Token)
+        $Data = [ErrorHandler]::GetLineData($File, $Location)
 
         Write-Error $Message
-        if ($Token.File -ne "") #only print line information when script is run from a file
+        if ($File -ne "") #only print line information when script is run from a file
         {
-            Write-Error "$($Token.Filename) (line $($Data.LineNum))"
+            Write-Error "$($Filename) (line $($Data.LineNum))"
         }
         Write-Error $Data.Line 
         Write-Error "$(' ' * $Data.Offset)^"
@@ -31,7 +37,7 @@ class ErrorHandler
         return 
     }
 
-    hidden static [PSCustomObject] GetLineData([Token]$Token) 
+    hidden static [PSCustomObject] GetLineData([string]$File, [int]$Location) 
     {
         $Data = [PSCustomObject]@{
             LineNum = 0
@@ -41,12 +47,12 @@ class ErrorHandler
 
         $NewLines = 0;
         $LineStart = 0;
-        $LineEnd = $Token.Location;
+        $LineEnd = $Location;
 
         #find start of line
-        for ($i = 0; $i -le $Token.Location; $i++)
+        for ($i = 0; $i -le $Location; $i++)
         {
-           if ($Token.File[$i] -eq '\n')
+           if ($File[$i] -eq '\n')
            {
                $NewLines++;
 
@@ -59,10 +65,10 @@ class ErrorHandler
         }
 
         #find end of line
-        for ($i = $Token.Location; $i -le $Token.File.Length; $i++)
+        for ($i = $Location; $i -le $File.Length; $i++)
         {
             LineEnd++;
-            if ($Token.File[$i] -eq '\n')
+            if ($File[$i] -eq '\n')
             {
                 break;
             }  
@@ -70,8 +76,8 @@ class ErrorHandler
 
         #input final data
         $Data.LineNum = $NewLines
-        $Data.Offset = $Token.Location - $LineStart
-        $Data.Line = $Token.File.Substring($LineStart, $LineEnd - $LineStart)
+        $Data.Offset = $Location - $LineStart
+        $Data.Line = $File.Substring($LineStart, $LineEnd - $LineStart)
 
         return $Data
     }
