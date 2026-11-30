@@ -153,8 +153,14 @@ function Get-Tokens
             '~' {
                 Add-Token -State $State -FileName $FileName -File $File -Lexeme '~' -Type Tilde
             }
-            {$_ -in "`r`n", '`n'} {
-                Add-Token -State $State -FileName $FileName -File $File -Lexeme '~' -Type Tilde
+            "`n" {
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme '~' -Type NewLine
+            }
+            "`r"{
+                if (Test-Next -State $State -File $File -Char "`n")
+                {
+                    Add-Token -State $State -FileName $FileName -File $File -Lexeme "`n" -Type NewLine
+                }
             }
             "'" {
                 $Location = $State.Index
