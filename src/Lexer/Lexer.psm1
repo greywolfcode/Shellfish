@@ -9,20 +9,20 @@
 
 
 $Keywords = @{
-    "function" = Func
-    "if" = IfStmt
-    "else" = ElseStmt
-    "and" = And 
-    "or" = Or
-    "not" = Not 
-    "switch" = SwitchStmt
-    "case" = CaseStmt 
-    "while" = WhileStmt 
-    "for" = ForStmt 
-    "in" = InExpr
-    "break" = BreakStmt
-    "continue" = ContinueStmt
-    "end" = EndStmt
+    "function" = "Func"
+    "if" = "IfStmt"
+    "else" = "ElseStmt"
+    "and" = "And" 
+    "or" = "Or"
+    "not" = "Not" 
+    "switch" = "SwitchStmt"
+    "case" = "CaseStmt" 
+    "while" = "WhileStmt" 
+    "for" = "ForStmt" 
+    "in" = "InExpr"
+    "break" = "BreakStmt"
+    "continue" = "ContinueStmt"
+    "end" = "EndStmt"
 }
 
 $EndStringChars  = @(
@@ -162,19 +162,68 @@ function Get-Tokens
                 $String = Resolve-DoubleQuotes -State $State -File $File
                 Add-Token -State $State -FileName $FileName -File $File -Lexeme $String -Location $Location -Type DoubleQuoteString
             }
-            '\' {
+            default {
+                $String = [System.Text.StringBuilder]::new()
                 $Location = $State.Index
-                $Value = Resolve-Escape -State $State -File $File
 
-                if ($null -ne $Value) #null returned when escape does not creat new token (i.e making multiline commands with \)
+                if ($EndStringChars -contains $CurrentChar)
                 {
-                    Add-Token -State $State -FileName $FileName -File $File -Lexeme $Value -Location $Location -Type String
+                    break
+                }
+                else
+                {
+
+                    if ($CurrentChar -eq "\")
+                    {
+                        $Value = Resolve-Escape -State $State -File $File
+    
+                        if ($null -ne $Value) #null returned when escape does not create new token (i.e making multiline commands with \)
+                        {
+                            [void]$String.Append($Value)
+                        }
+                    }
+                    else 
+                    {
+                        [void]$String.Append($CurrentChar)   
+                    }
+                    while ($State.Index -le $File.Length)
+                    {
+                        if ($EndStringChars -contains (Show-Next -State $State -File $File))
+                        {
+                            break
+                        }
+                        elseif (Test-Next -State $State -File $File -Char "\")
+                        {
+                            $Value = Resolve-Escape -State $State -File $File
+    
+                            if ($null -ne $Value) #null returned when escape does not create new token (i.e making multiline commands with \)
+                            {
+                                [void]$String.Append($Value)
+                            }
+                        }
+                        else 
+                        {
+                           [void] $String.Append((Get-Next -State $State -File $File -Char "\"))   
+                        }
+                    }
+                }
+
+                #Since this handles escape chars, need to make sure that it doesn't add empty tokens
+                $Lexeme = $String.ToString()
+                if ($String.Length -gt 0)
+                {
+                    if ($Keywords.ContainsKey($Lexeme))
+                    {
+                        Add-Token -State $State -FileName $FileName -File $File -Lexeme $Lexeme -Location $Location -Type $Keywords[$Lexeme]
+                    }
+                    else 
+                    {
+                        Add-Token -State $State -FileName $FileName -File $File -Lexeme $Lexeme -Location $Location -Type String
+                    }
                 }
             }
-            default {} #TODO Throw Error
         }
     }
-
     return $State.Tokens
 }
 
@@ -187,6 +236,14 @@ function Get-Next
 
     $State.Index += 1
     return $File[($State.Index - 1)]
+}
+function Show-Next
+{
+    param (
+        [PSCustomObject]$State,
+        [string]$File
+    )
+    return $File[($State.Index)]
 }
 function Test-Next
 {
