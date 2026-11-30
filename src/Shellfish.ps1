@@ -15,6 +15,8 @@ Displays the license and exits
 Path to your Fish shell script
 #>
 
+using module ".\Lexer\Lexer.psd1"
+
 [CmdletBinding(PositionalBinding=$false)]
 #define parameters
 param (

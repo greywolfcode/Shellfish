@@ -3,6 +3,8 @@
     Lexer for Fish language
 #>
 
+using module ..\DataStorage\DataStorage.psd1
+
 . "$PSScriptRoot\Private\Resolve-SingleQuotes.ps1"
 . "$PSScriptRoot\Private\Resolve-DoubleQuotes.ps1"
 . "$PSScriptRoot\Private\Resolve-Escape.ps1"
