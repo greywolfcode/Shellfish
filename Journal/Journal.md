@@ -1,6 +1,6 @@
 # Journal
 
-### Total Time: 8hr 55min
+### Total Time: 11hr 39min
 
 ---
 
@@ -97,3 +97,44 @@ With this session, escape codes are functional and hopefully the lexer will be f
 
 
 ![Lexer Output](./journal_five_escape_codes.png)
+
+
+## Journal 6 - Strings and Errors
+
+### Time: 2hr 44min
+
+
+This was (hopefully) the final session on the Lexer. With both error handling and string handling complete, everything is prepared to start the Parser next session.
+
+
+The first part of the session was string handling. The fish shell treats all non control tokens as strings, so now that all the other tokens are done, every other symbol needs to be made into string tokens. The only exception to this are the keywords, such as if, function, while, etc. To do this, I made two hash tables, one to store tokens that stop string, such as "&", ";", and "*", and another to store keywords. I did have one problem with the keywords table, that I couldn't put the enum values into the hash table. However, PowerShell will automatically convert strings, so the hash table contains strings instead.
+
+
+I had a few more bugs to debug with the string handling was that the output was ending up vary strange. 
+
+
+
+```
+Capacity MaxCapacity Length 
+-------- ----------- ------ 
+16       2147483647  0 
+                     1 
+                     1
+```
+
+
+The reason was actually very simple. I had forgotten that when using the StringBuilder (a .Net class), that I have to set the output to null. I copied the Stringbuilder consturctor from the single/double quoted strings handling, but didn't copy any of the Append calls. As it turns out, when I lloked up how to fix it, I solved it in a differnt way than in the string handling functions. There, I assigned the output to `$null`, but here I cast them to `[void]`.
+
+The final bug to fix was the first characchter being removed. I needed to include the charachter used for checking in the switch statement, so i added a check above the charachter colelcting loop.
+
+
+I also added error handling to the Lexer in this session. This error handling is based off [another error handler I wrote](https://github.com/greywolfcode/Espresso/tree/main/src/main/java/io/github/greywolfcode/espresso/errorreporting). This one is mostly a translation of from java to PowerShell. Fortunately, PowerShell allwos method overlaoding in classes just like Java does.
+
+
+There was one main problem when I was adding error handling: module importing. I had placed the moduels I wanted to import into the "NestedModules" section of the manifest, but didn't realise I still needed a "using module" statement in the file itself. Another interstign ntoe is that I ended up using the .Net function for writing to standard error, as PowerShell's own Write-error function prints "Write-Error" before the message.
+
+
+With the string handlign and error handling done, the Lexer is finished, and it is time for the parser.
+
+
+![Lexer Output](./journal_six_error.png)
