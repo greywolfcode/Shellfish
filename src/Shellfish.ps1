@@ -16,6 +16,7 @@ Path to your Fish shell script
 #>
 
 using module ".\Lexer\Lexer.psd1"
+using module ".\Parser\Parser.psd1"
 using module ".\ErrorHandler\ErrorHandler.psd1"
 
 
@@ -89,6 +90,6 @@ else
       continue;
     }
 
-    Write-Output $Tokens
+    $AST = Get-AST -Tokens $Tokens -FileName "" -ErrorHandler $ErrorHandler
   }
 }
