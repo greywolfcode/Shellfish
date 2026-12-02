@@ -91,5 +91,13 @@ else
     }
 
     $AST = Get-AST -Tokens $Tokens -FileName "" -ErrorHandler $ErrorHandler
+
+    #skip nexts step if had error
+    if ($ErrorHandler.HadError)
+    {
+      continue;
+    }
+    
+    Write-Output $AST
   }
 }

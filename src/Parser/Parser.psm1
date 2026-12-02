@@ -13,4 +13,17 @@ function Get-AST
         [string]$FileName,
         [ErrorHandler]$ErrorHandler 
     )
+
+    $State = [PSCustomObject]@{
+        Index = 0
+        Tokens = [System.Collections.Generic.List[Token]]::new()
+        AST = [System.Collections.Generic.List[object]]::new() #generic type so it can store many different syntax sections
+    }
+
+    while ($State.Index -lt $State.Tokens.Length)
+    {
+        $State.Index++ #temporary, will be replaced with Parser code later
+    }
+
+    return $State.AST
 }
