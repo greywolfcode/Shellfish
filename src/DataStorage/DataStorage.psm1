@@ -94,3 +94,16 @@ class Token
         $this.Type = $Type
     }
 }
+
+class Command
+{
+    [Token]$Token
+    [string]$Command 
+    [string[]]$Flags
+
+    Command([Token]$Token, [string]$Command, [string[]]$Flags) {
+        $this.Token = $Token
+        $this.Command = $Command
+        $this.Flags = $Flags
+    }
+}

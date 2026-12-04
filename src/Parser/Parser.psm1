@@ -6,6 +6,8 @@
 using module ..\DataStorage\DataStorage.psd1
 using module ..\ErrorHandler\ErrorHandler.psd1
 
+. "$PSScriptRoot\Private\Resolve-Command.ps1"
+
 function Get-AST
 {
     param (
@@ -16,13 +18,20 @@ function Get-AST
 
     $State = [PSCustomObject]@{
         Index = 0
-        Tokens = [System.Collections.Generic.List[Token]]::new()
+        Tokens = $Tokens
         AST = [System.Collections.Generic.List[object]]::new() #generic type so it can store many different syntax sections
     }
 
-    while ($State.Index -lt $State.Tokens.Length)
+    while ($State.Index -lt $State.Tokens.Count)
     {
-        $State.Index++ #temporary, will be replaced with Parser code later
+        $CurrentToken = Get-Next -State $State
+
+        switch ($CurrentToken.Type)
+        {
+            String {
+                Resolve-Command -State $State -CommandToken $CurrentToken
+            }
+        }
     }
 
     return $State.AST
