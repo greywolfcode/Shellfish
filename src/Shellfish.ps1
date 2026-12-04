@@ -98,6 +98,6 @@ else
       continue;
     }
     
-    Write-Output $AST
+    Write-Output $AST | Format-List
   }
 }
