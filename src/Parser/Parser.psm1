@@ -27,3 +27,22 @@ function Get-AST
 
     return $State.AST
 }
+
+function Get-Next
+{
+    param (
+        [PSCustomObject]$State
+    )
+
+    $State.Index += 1
+    return $State.Tokens[($State.Index - 1)]
+}
+function Add-Node
+{
+    param (
+        [PSCustomObject]$State,
+        [System.Object]$Object
+    )
+
+    $State.AST.Add($Object)
+}
