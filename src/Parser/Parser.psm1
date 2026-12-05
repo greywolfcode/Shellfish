@@ -32,7 +32,7 @@ function Get-AST
         {
             String {
                 $Command = Resolve-Command -State $State -CommandToken $CurrentToken
-                Add-Token -State $State -Object $Command
+                Add-Node -State $State -Object $Command
             }
         }
     }
@@ -65,7 +65,7 @@ function Test-Next
         [TokenType]$Type
     )
 
-    if ($State.Tokens.Get($State.Index + 1).Type -eq $Type)
+    if ($State.Tokens[$State.Index].Type -eq $Type)
     {
         $State.Index += 1
         return $true
