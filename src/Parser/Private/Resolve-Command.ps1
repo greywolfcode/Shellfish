@@ -36,5 +36,5 @@ function Resolve-Command
 
     $Command = [Command]::new($CommandToken, $CommandToken.Lexeme, $Flags.ToArray())
 
-    Add-Node -State $State -Object $Command
+    return $Command
 }

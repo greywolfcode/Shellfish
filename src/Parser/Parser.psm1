@@ -6,7 +6,9 @@
 using module ..\DataStorage\DataStorage.psd1
 using module ..\ErrorHandler\ErrorHandler.psd1
 
+. "$PSScriptRoot\Private\Resolve-And.ps1"
 . "$PSScriptRoot\Private\Resolve-Command.ps1"
+. "$PSScriptRoot\Private\Resolve-Or.ps1"
 
 function Get-AST
 {
@@ -29,7 +31,8 @@ function Get-AST
         switch ($CurrentToken.Type)
         {
             String {
-                Resolve-Command -State $State -CommandToken $CurrentToken
+                $Command = Resolve-Command -State $State -CommandToken $CurrentToken
+                Add-Token -State $State -Object $Command
             }
         }
     }
@@ -54,4 +57,18 @@ function Add-Node
     )
 
     $State.AST.Add($Object)
+}
+function Test-Next
+{
+    param (
+        [PSCustomObject]$State,
+        [TokenType]$Type
+    )
+
+    if ($State.Tokens.Get($State.Index + 1).Type -eq $Type)
+    {
+        $State.Index += 1
+        return $true
+    }
+    return $false
 }
