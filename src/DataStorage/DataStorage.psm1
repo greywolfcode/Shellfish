@@ -107,3 +107,25 @@ class Command
         $this.Flags = $Flags
     }
 }
+
+class AndCommand
+{
+    [object]$CommandOne #object so it can contain other and/or
+    [object]$CommandTwo
+
+    AndCommand([object]$CommandOne, [object]$CommandTwo) {
+        $this.CommandOne = $CommandOne
+        $this.CommandTwo = $CommandTwo
+    }
+}
+
+class OrCommand
+{
+    [object]$CommandOne #object so it can contain other and/or
+    [object]$CommandTwo
+
+    OrCommand([object]$CommandOne, [object]$CommandTwo) {
+        $this.CommandOne = $CommandOne
+        $this.CommandTwo = $CommandTwo
+    }
+}
