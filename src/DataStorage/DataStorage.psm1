@@ -129,3 +129,14 @@ class OrCommand
         $this.CommandTwo = $CommandTwo
     }
 }
+
+class WhileLoop
+{
+    [object]$Condition
+    [System.Collections.Generic.List[object]]$Commands
+
+    WhileLoop([object]$Condition, [System.Collections.Generic.List[object]]$Commands) {
+        $this.Condition = $Condition
+        $this.Commands = $Commands
+    }
+}
