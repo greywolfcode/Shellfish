@@ -1,6 +1,6 @@
 # Journal
 
-### Total Time: 11hr 39min
+### Total Time: 14hr 33min
 
 ---
 
@@ -138,3 +138,26 @@ With the string handlign and error handling done, the Lexer is finished, and it 
 
 
 ![Lexer Output](./journal_six_error.png)
+
+
+## Journal 7
+
+### Time: 2hr 54min
+
+
+In this session, I started the Parser. Currently, commands, including "and" and "or" are handled. 
+
+
+The Parser has a similar layout to the Lexer: it has a main state held in a PSCustomObject, and a main loop looping through the list of Tokens. Beyond this, there were a number of design questions remaining. Firstly, how to store each node? I could do it like Tokens, which have a single class, and a type parameter. However, I opted to give each node its own class, as different nodes will have different parameters. For example, the And/Or nodes each store two commands, whereas the Command node stores the command token and a list of flags. With that decided, the final decision was how to store the nodes. I decided to use "System.Collections.Generic.List[object]", as a simple way to make a dynamically sized list of different node classes.
+
+
+Another important design decision was how to set up the Parser's main loop. When I made the basic Parser for basic commands, I made the Resolve-Command function add the node itself after it was created. This made sense for the simple parsing function, as it was the simpler option. However, after finishing the basic command parsing, and starting the and/or parsing, I realised that this wouldn't work. Because the and/or token comes between the two commands, not at the start, my plan for this was to detect the and/or, and call it from the command parsing by passing the command to the and/or parser. I wanted a consistent system across functions to handle adding nodes, instead of having it spread across many functions, and having to handle passing the object around and adding it was getting more complicated. For this reason, I am having the parsing helper functions return the node to add, and adding them in the Parser's main loop.
+
+
+The main issues in this session were all design ones, trying different methods for making the Parser and seeing what worked. Beyond that, there were some small errors that took some debugging, such as forgetting the dollar sign on variables or flipping a "greater than or equal" into a "less than". There was one interesting error, thought, that really made clear the benefits of DRY code. The way the Lexer and Parser are setup, is to have a series of helper functions, for getting the next token/node, checking if the next token/node is the one passed to the function. When I was copying the functions I needed from the Lexer so I could use them for the Parser, I accidently added a plus 1 to the Test-Next function, so it was testing the token two past, not the next one. Because I wasn't repeating the checks, I only had to make one change once I realised what the problem was.
+
+
+With that done, the Parser can now handle basic commands, and is one step closer to being a functioning shell.
+
+
+![Parser Output](./journal_seven_commands.png)
