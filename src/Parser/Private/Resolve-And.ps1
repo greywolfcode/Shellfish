@@ -7,12 +7,13 @@ function Resolve-And
 {
     param (
         [PSCustomObject]$State,
-        [Command]$CommandOne
+        [Command]$CommandOne,
+        [ErrorHandler]$ErrorHandler 
     )
 
     if ($State.Index -ge $State.Tokens.Count)
     {
-        #TODO throw error - no new command
+        $ErrorHandler.ReportError($CommandOne.Token, "Expected command, but found end of statement")
         return
     }
 
@@ -23,7 +24,7 @@ function Resolve-And
             $CommandTwo = Resolve-Command -State $State -CommandToken $CurrentToken
         }
         default {
-            #TODO throw error - invalid command
+            $ErrorHandler.ReportError($CommandOne.Token, "Expected command, but found token `"$($CurrentToken.Lexeme)`"")
         }
     }
 

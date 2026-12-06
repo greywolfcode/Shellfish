@@ -7,7 +7,8 @@ function Resolve-Command
 {
     param (
         [PSCustomObject]$State,
-        [Token]$CommandToken #the main parser loop has already gotten the command's token
+        [Token]$CommandToken, #the main parser loop has already gotten the command's token
+        [ErrorHandler]$ErrorHandler 
     )
 
     $Flags = [System.Collections.Generic.List[string]]::new()
@@ -17,7 +18,6 @@ function Resolve-Command
         $CurrentToken = Get-Next -State $State
         if (($CurrentToken.Type -eq [TokenType]::SemiColon) -or ($CurrentToken.Type -eq [TokenType]::NewLine))
         {
-            $FoundSemicolon = $true
             break
         }
         
@@ -36,15 +36,15 @@ function Resolve-Command
     {
         if (Test-Next -State $State -Type And)
         {
-            return Resolve-And -State $State -CommandOne $Command
+            return Resolve-And -State $State -CommandOne $Command -ErrorHandler  $ErrorHandler 
         }
         elseif (Test-Next -State $State -Type Or)
         {
-            return Resolve-Or -State $State -CommandOne $Command
+            return Resolve-Or -State $State -CommandOne $Command -ErrorHandler  $ErrorHandler
         }
         else 
         {
-            return $Command    
+            return $Command #not an error, because the command has already ended with newline/semicolon
         }
     }
     else 

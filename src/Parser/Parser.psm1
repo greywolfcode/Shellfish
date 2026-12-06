@@ -31,7 +31,7 @@ function Get-AST
         switch ($CurrentToken.Type)
         {
             String {
-                $Command = Resolve-Command -State $State -CommandToken $CurrentToken
+                $Command = Resolve-Command -State $State -CommandToken $CurrentToken -ErrorHandler  $ErrorHandler
                 Add-Node -State $State -Object $Command
             }
         }
