@@ -140,7 +140,7 @@ With the string handlign and error handling done, the Lexer is finished, and it 
 ![Lexer Output](./journal_six_error.png)
 
 
-## Journal 7
+## Journal 7 - Parsing Commands
 
 ### Time: 2hr 54min
 
