@@ -28,7 +28,7 @@ function Get-AST
 
     while ($State.Index -lt $State.Tokens.Count)
     {
-        $CurrentToken = Get-Next -State $State
+        $CurrentToken = Get-NextNode -State $State
 
         $Node = Get-Node -State $State -Token $CurrentToken -ErrorHandler $ErrorHandler
 
@@ -43,7 +43,7 @@ function Get-AST
     return $State.AST
 }
 
-function Get-Next
+function Get-NextNode
 {
     param (
         [PSCustomObject]$State
@@ -61,7 +61,7 @@ function Add-Node
 
     $State.AST.Add($Object)
 }
-function Test-Next
+function Test-NextNode
 {
     param (
         [PSCustomObject]$State,

@@ -12,24 +12,24 @@ function Resolve-DoubleQuotes
     $Output = [System.Collections.Generic.List[string]]::new()
     $String = [System.Text.StringBuilder]::new()
     
-    while (($State.Index -le $File.Length) -and (-not (Test-Next -State $State -File $File -Char '"')))
+    while (($State.Index -le $File.Length) -and (-not (Test-NextToken -State $State -File $File -Char '"')))
     {
-        $Char = Get-Next -State $State -File $File
+        $Char = Get-NextToken -State $State -File $File
         if ($Char -eq '\')
         {
-            if (Test-Next -State $State -File $File -Char '"')
+            if (Test-NextToken -State $State -File $File -Char '"')
             {
                 $null = $String.Append('"')
             }
-            elseif (Test-Next -State $State -File $File -Char "\")
+            elseif (Test-NextToken -State $State -File $File -Char "\")
             {
                 $null = $String.Append("\")
             }
-            elseif (Test-Next -State $State -File $File -Char "$")
+            elseif (Test-NextToken -State $State -File $File -Char "$")
             {
                 $null = $String.Append("$")
             }
-            elseif (Test-Next -State $State -File $File -Char "`n")
+            elseif (Test-NextToken -State $State -File $File -Char "`n")
             {
                 $null = $String.Append("$")
             }
@@ -49,21 +49,21 @@ function Resolve-DoubleQuotes
 
             #start new expansion
             $String.Append($Char)
-            if (Test-Next -State $State -File $File -Char '(') #comamnd expansion
+            if (Test-NextToken -State $State -File $File -Char '(') #comamnd expansion
             {
                 $String.Append('(')
-                while (($State.Index -le $File.Length) -and (-not (Test-Next -State $State -File $File -Char ')'))) #TODO - handle end of string with error
+                while (($State.Index -le $File.Length) -and (-not (Test-NextToken -State $State -File $File -Char ')'))) #TODO - handle end of string with error
                 {
-                    $Char = Get-Next -State $State -File $File
+                    $Char = Get-NextToken -State $State -File $File
                     $String.Append($Char)
                 }
                 $String.Append(")") #attach closing bracket
             }
             else #variable expansion
             {
-                while (($State.Index -le $File.Length) -and ((-not (Test-Next -State $State -File $File -Char ' ')) -or (-not (Test-Next -State $State -File $File -Char '"')))) #TODO - handle end of string with error
+                while (($State.Index -le $File.Length) -and ((-not (Test-NextToken -State $State -File $File -Char ' ')) -or (-not (Test-NextToken -State $State -File $File -Char '"')))) #TODO - handle end of string with error
                 {
-                    $Char = Get-Next -State $State -File $File
+                    $Char = Get-NextToken -State $State -File $File
                     $String.Append($Char)
                 }
             }

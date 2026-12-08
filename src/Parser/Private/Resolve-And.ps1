@@ -17,7 +17,7 @@ function Resolve-And
         return
     }
 
-    $CurrentToken = Get-Next -State $State
+    $CurrentToken = Get-NextNode -State $State
     switch ($CurrentToken.Type)
     {
         String {

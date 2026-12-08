@@ -20,7 +20,7 @@ function Resolve-Escape
 
         <#----Escaping newlines----#>
 
-        if ((Test-Next -State $State -File $File -Char '`n'))
+        if ((Test-NextToken -State $State -File $File -Char '`n'))
         {
             return $null
         }
@@ -30,65 +30,65 @@ function Resolve-Escape
         # project is made to be used with Windows, and typing
         # a carrige return is quite rare, it seems better to 
         # allow escaping it for Windows compatability 
-        elseif (Test-Next -State $State -File $File -Char '`r')
+        elseif (Test-NextToken -State $State -File $File -Char '`r')
         {
             #don't actually need the output, just need to remove the newline if it is crlf
-            Test-Next -State $State -File $File -Char '`n'
+            Test-NextToken -State $State -File $File -Char '`n'
             return $null
         }
 
         <#----Escape charachters that just return the next charachter----#>
 
-        elseif ((Test-Next -State $State -File $File -Char '$') -or
-                (Test-Next -State $State -File $File -Char '\') -or
-                (Test-Next -State $State -File $File -Char '*') -or
-                (Test-Next -State $State -File $File -Char '?') -or
-                (Test-Next -State $State -File $File -Char '~') -or
-                (Test-Next -State $State -File $File -Char '#') -or
-                (Test-Next -State $State -File $File -Char '(') -or
-                (Test-Next -State $State -File $File -Char ')') -or
-                (Test-Next -State $State -File $File -Char '[') -or
-                (Test-Next -State $State -File $File -Char ']') -or
-                (Test-Next -State $State -File $File -Char '{') -or
-                (Test-Next -State $State -File $File -Char '}') -or
-                (Test-Next -State $State -File $File -Char '<') -or
-                (Test-Next -State $State -File $File -Char '>') -or
-                (Test-Next -State $State -File $File -Char '&') -or
-                (Test-Next -State $State -File $File -Char '|') -or
-                (Test-Next -State $State -File $File -Char ';') -or
-                (Test-Next -State $State -File $File -Char '"') -or
-                (Test-Next -State $State -File $File -Char "'"))
+        elseif ((Test-NextToken -State $State -File $File -Char '$') -or
+                (Test-NextToken -State $State -File $File -Char '\') -or
+                (Test-NextToken -State $State -File $File -Char '*') -or
+                (Test-NextToken -State $State -File $File -Char '?') -or
+                (Test-NextToken -State $State -File $File -Char '~') -or
+                (Test-NextToken -State $State -File $File -Char '#') -or
+                (Test-NextToken -State $State -File $File -Char '(') -or
+                (Test-NextToken -State $State -File $File -Char ')') -or
+                (Test-NextToken -State $State -File $File -Char '[') -or
+                (Test-NextToken -State $State -File $File -Char ']') -or
+                (Test-NextToken -State $State -File $File -Char '{') -or
+                (Test-NextToken -State $State -File $File -Char '}') -or
+                (Test-NextToken -State $State -File $File -Char '<') -or
+                (Test-NextToken -State $State -File $File -Char '>') -or
+                (Test-NextToken -State $State -File $File -Char '&') -or
+                (Test-NextToken -State $State -File $File -Char '|') -or
+                (Test-NextToken -State $State -File $File -Char ';') -or
+                (Test-NextToken -State $State -File $File -Char '"') -or
+                (Test-NextToken -State $State -File $File -Char "'"))
         {
-            return Get-Previous -State $State -File $File
+            return Get-PreviousToken -State $State -File $File
         }
 
         <#----Single charachter escape charachters that return a different characher----#>
 
-        elseif (Test-Next -State $State -File $File -Char 'a')
+        elseif (Test-NextToken -State $State -File $File -Char 'a')
         {
             return "`a"
         }
-        elseif (Test-Next -State $State -File $File -Char 'e')
+        elseif (Test-NextToken -State $State -File $File -Char 'e')
         {
             return "`e"
         }
-        elseif (Test-Next -State $State -File $File -Char 'f')
+        elseif (Test-NextToken -State $State -File $File -Char 'f')
         {
             return "`f"
         }
-        elseif (Test-Next -State $State -File $File -Char 'n')
+        elseif (Test-NextToken -State $State -File $File -Char 'n')
         {
             return "`n"
         }
-        elseif (Test-Next -State $State -File $File -Char 'r')
+        elseif (Test-NextToken -State $State -File $File -Char 'r')
         {
             return "`r"
         }
-        elseif (Test-Next -State $State -File $File -Char 't')
+        elseif (Test-NextToken -State $State -File $File -Char 't')
         {
             return "`t"
         }
-        elseif (Test-Next -State $State -File $File -Char 'v')
+        elseif (Test-NextToken -State $State -File $File -Char 'v')
         {
             return "`v"
         }
@@ -96,25 +96,25 @@ function Resolve-Escape
         <#----Multi charachter escape charachters that return a different charachter----#>
 
        
-        elseif ((Test-Next -State $State -File $File -Char 'x') -or  #\xHH
-                (Test-Next -State $State -File $File -Char 'X'))
+        elseif ((Test-NextToken -State $State -File $File -Char 'x') -or  #\xHH
+                (Test-NextToken -State $State -File $File -Char 'X'))
         {
             $Chars = @()
 
             foreach ($i in 0..1)
             {
-                $Char = Get-Next -State $State -File $File
-                if ((Test-Next -State $State -File $File -Char '`n'))
+                $Char = Get-NextToken -State $State -File $File
+                if ((Test-NextToken -State $State -File $File -Char '`n'))
                 {
                     break
                 }
-                elseif (Test-Next -State $State -File $File -Char '`r')
+                elseif (Test-NextToken -State $State -File $File -Char '`r')
                 {
                     #don't actually need the output, just need to remove the newline if it is crlf
-                    Test-Next -State $State -File $File -Char '`n'
+                    Test-NextToken -State $State -File $File -Char '`n'
                     break
                 }
-                elseif ((Test-Next -State $State -File $File -Char ' '))
+                elseif ((Test-NextToken -State $State -File $File -Char ' '))
                 {
                     break
                 }
@@ -132,27 +132,27 @@ function Resolve-Escape
             #use .net functions to covnert to byte array, then to string
             return [System.Text.Encoding]::UTF8.GetString([Convert]::FromHexString($HexString))
         }
-         elseif ((Test-Next -State $State -File $File -Char '0') -or  #\ooo
-                (Test-Next -State $State -File $File -Char '1'))
+         elseif ((Test-NextToken -State $State -File $File -Char '0') -or  #\ooo
+                (Test-NextToken -State $State -File $File -Char '1'))
         {
 
             $Chars = @()
-            $Chars += (Get-Previous -State $State -File $File)
+            $Chars += (Get-PreviousToken -State $State -File $File)
             foreach ($i in 0..1) #first value already added to array, so only 2 times
             {
-                $Char = Get-Next -State $State -File $File   
+                $Char = Get-NextToken -State $State -File $File   
 
-                if ((Test-Next -State $State -File $File -Char '`n'))
+                if ((Test-NextToken -State $State -File $File -Char '`n'))
                 {
                     break
                 }
-                elseif (Test-Next -State $State -File $File -Char '`r')
+                elseif (Test-NextToken -State $State -File $File -Char '`r')
                 {
                     #don't actually need the output, just need to remove the newline if it is crlf
-                    Test-Next -State $State -File $File -Char '`n'
+                    Test-NextToken -State $State -File $File -Char '`n'
                     break
                 }
-                elseif ((Test-Next -State $State -File $File -Char ' '))
+                elseif ((Test-NextToken -State $State -File $File -Char ' '))
                 {
                     break
                 }
@@ -170,24 +170,24 @@ function Resolve-Escape
             #use .net functions to covnert to byte and cast to byte array, then to string
             return [System.Text.Encoding]::UTF8.GetString([byte[]][Convert]::ToByte($OctalString, 8))
         }
-        elseif ((Test-Next -State $State -File $File -Char 'u')) #\uXXXX
+        elseif ((Test-NextToken -State $State -File $File -Char 'u')) #\uXXXX
         {
             $Chars = @()
             foreach ($i in 0..3)
             {
-                $Char = Get-Next -State $State -File $File
+                $Char = Get-NextToken -State $State -File $File
 
-                if ((Test-Next -State $State -File $File -Char '`n'))
+                if ((Test-NextToken -State $State -File $File -Char '`n'))
                 {
                     break
                 }
-                elseif (Test-Next -State $State -File $File -Char '`r')
+                elseif (Test-NextToken -State $State -File $File -Char '`r')
                 {
                     #don't actually need the output, just need to remove the newline if it is crlf
-                    Test-Next -State $State -File $File -Char '`n'
+                    Test-NextToken -State $State -File $File -Char '`n'
                     break
                 }
-                elseif ((Test-Next -State $State -File $File -Char ' '))
+                elseif ((Test-NextToken -State $State -File $File -Char ' '))
                 {
                     break
                 }
@@ -205,25 +205,25 @@ function Resolve-Escape
             #use .net functions to covnert to byte and cast to byte array, then to string
             return [System.Text.Encoding]::UTF8.GetString([Convert]::FromHexString($HexString))
         }
-        elseif ((Test-Next -State $State -File $File -Char 'U')) #\uXXXXXXXX
+        elseif ((Test-NextToken -State $State -File $File -Char 'U')) #\uXXXXXXXX
         {
             $Chars = @()
             foreach ($i in 0..7)
             {
-                $Char = Get-Next -State $State -File $File
+                $Char = Get-NextToken -State $State -File $File
                 
 
-                if ((Test-Next -State $State -File $File -Char '`n'))
+                if ((Test-NextToken -State $State -File $File -Char '`n'))
                 {
                     break
                 }
-                elseif (Test-Next -State $State -File $File -Char '`r')
+                elseif (Test-NextToken -State $State -File $File -Char '`r')
                 {
                     #don't actually need the output, just need to remove the newline if it is crlf
-                    Test-Next -State $State -File $File -Char '`n'
+                    Test-NextToken -State $State -File $File -Char '`n'
                     break
                 }
-                elseif ((Test-Next -State $State -File $File -Char ' '))
+                elseif ((Test-NextToken -State $State -File $File -Char ' '))
                 {
                     break
                 }
@@ -241,9 +241,9 @@ function Resolve-Escape
             #use .net functions to convert to 32 bti integer, then to string using UTF-32
             return [System.Char]::ConvertFromUtf32([Convert]::ToInt32($HexString, 16))
         }
-        elseif ((Test-Next -State $State -File $File -Char 'c')) #\cX
+        elseif ((Test-NextToken -State $State -File $File -Char 'c')) #\cX
         {
-            $Char = Get-Next -State $State -File $File
+            $Char = Get-NextToken -State $State -File $File
             
             #switch statment is case insensative, so lowercase is fine
             switch ($Char)

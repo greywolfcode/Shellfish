@@ -16,7 +16,7 @@ function Resolve-WhileLoop
          return $null
     }
 
-    $CurrentToken = Get-Next -State $State
+    $CurrentToken = Get-NextNode -State $State
 
     if ($CurrentToken.Type -eq "String")
     {
@@ -31,9 +31,9 @@ function Resolve-WhileLoop
 
     $Commands = [System.Collections.Generic.List[object]]::new()
 
-    while (-not (Test-Next -State $State -Type EndStmt))
+    while (-not (Test-NextNodeNode -State $State -Type EndStmt))
     {
-        $CurrentToken = Get-Next -State $State
+        $CurrentToken = Get-NextNode -State $State
         $Node = Get-Node -State $State -Token $CurrentToken -ErrorHandler $ErrorHandler
 
         $Commands.Add($Node)

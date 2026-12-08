@@ -15,7 +15,7 @@ function Resolve-Command
 
     while ($State.Index -lt $State.Tokens.Count)
     {
-        $CurrentToken = Get-Next -State $State
+        $CurrentToken = Get-NextNode -State $State
         if (($CurrentToken.Type -eq [TokenType]::SemiColon) -or ($CurrentToken.Type -eq [TokenType]::NewLine))
         {
             break
@@ -34,11 +34,11 @@ function Resolve-Command
     #check for following and/or
     if ($State.Index -lt $State.Tokens.Count)
     {
-        if (Test-Next -State $State -Type And)
+        if (Test-NextNode -State $State -Type And)
         {
             return Resolve-And -State $State -CommandOne $Command -ErrorHandler  $ErrorHandler 
         }
-        elseif (Test-Next -State $State -Type Or)
+        elseif (Test-NextNode -State $State -Type Or)
         {
             return Resolve-Or -State $State -CommandOne $Command -ErrorHandler  $ErrorHandler
         }

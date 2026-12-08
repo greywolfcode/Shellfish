@@ -68,13 +68,13 @@ function Get-Tokens
 
     while ($State.Index -le $File.Length)
     {
-        $CurrentChar = Get-Next -State $State -File $File
+        $CurrentChar = Get-NextToken -State $State -File $File
         
         switch  -CaseSensitive ($CurrentChar) 
         {
             '#' {$State.Index = $File.Length}
             '&' {
-                if (Test-Next -State $State -File $File -Char '&') 
+                if (Test-NextToken -State $State -File $File -Char '&') 
                 {
                     Add-Token -State $State -FileName $FileName -File $File -Lexeme '&&' -Type And
                 } 
@@ -84,7 +84,7 @@ function Get-Tokens
                 }
             }
             '|' {
-                if (Test-Next -State $State -File $File -Char '|') 
+                if (Test-NextToken -State $State -File $File -Char '|') 
                 {
                     Add-Token -State $State -FileName $FileName -File $File -Lexeme '||' -Type Or
                 } 
@@ -94,7 +94,7 @@ function Get-Tokens
                 }
             }
             '*' {
-                if (Test-Next -State $State -File $File -Char '*') 
+                if (Test-NextToken -State $State -File $File -Char '*') 
                 {
                     Add-Token -State $State -FileName $FileName -File $File -Lexeme '**' -Type DoubleAsterisk
                 } 
@@ -104,11 +104,11 @@ function Get-Tokens
                 }
             }
             '>' {
-                if (Test-Next -State $State -File $File -Char '>') 
+                if (Test-NextToken -State $State -File $File -Char '>') 
                 {
                     Add-Token -State $State -FileName $FileName -File $File -Lexeme '>>' -Type AppendStdOut
                 } 
-                elseif (Test-Next -State $State -File $File -Char '?') 
+                elseif (Test-NextToken -State $State -File $File -Char '?') 
                 {
                     Add-Token -State $State -FileName $FileName -File $File -Lexeme '>?' -Type NoClobberWrite 
                 } 
@@ -118,7 +118,7 @@ function Get-Tokens
                 }
             }
             '<' {
-                if (Test-Next -State $State -File $File -Char '?') 
+                if (Test-NextToken -State $State -File $File -Char '?') 
                 {
                     Add-Token -State $State -FileName $FileName -File $File -Lexeme '<?' -Type ReadOrNull 
                 } 
@@ -158,7 +158,7 @@ function Get-Tokens
                 Add-Token -State $State -FileName $FileName -File $File -Lexeme '~' -Type NewLine
             }
             "`r"{
-                if (Test-Next -State $State -File $File -Char "`n")
+                if (Test-NextToken -State $State -File $File -Char "`n")
                 {
                     Add-Token -State $State -FileName $FileName -File $File -Lexeme "`n" -Type NewLine
                 }
@@ -201,11 +201,11 @@ function Get-Tokens
                     }
                     while ($State.Index -le $File.Length)
                     {
-                        if ($EndStringChars -contains (Show-Next -State $State -File $File))
+                        if ($EndStringChars -contains (GShow-NextToken -State $State -File $File))
                         {
                             break
                         }
-                        elseif (Test-Next -State $State -File $File -Char "\")
+                        elseif (Test-NextToken -State $State -File $File -Char "\")
                         {
                             $Value = Resolve-Escape -State $State -File $File -FileName $FileName -ErrorHandler $ErrorHandler
     
@@ -216,7 +216,7 @@ function Get-Tokens
                         }
                         else 
                         {
-                           [void] $String.Append((Get-Next -State $State -File $File -FileName $FileName))   
+                           [void] $String.Append((Get-NextToken -State $State -File $File -FileName $FileName))   
                         }
                     }
                 }
@@ -240,7 +240,7 @@ function Get-Tokens
     return $State.Tokens
 }
 
-function Get-Next
+function Get-NextToken
 {
     param (
         [PSCustomObject]$State,
@@ -250,7 +250,7 @@ function Get-Next
     $State.Index += 1
     return $File[($State.Index - 1)]
 }
-function Show-Next
+function Show-NextToken
 {
     param (
         [PSCustomObject]$State,
@@ -258,7 +258,7 @@ function Show-Next
     )
     return $File[($State.Index)]
 }
-function Test-Next
+function Test-NextToken
 {
     param (
         [PSCustomObject]$State,
@@ -273,7 +273,7 @@ function Test-Next
     }
     return $false
 }
-function Get-Current
+function Get-CurrentToken
 {
     param (
         [PSCustomObject]$State,
@@ -282,7 +282,7 @@ function Get-Current
 
     return $File[($State.Index)]
 }
-function Get-Previous
+function Get-PreviousToken
 {
     param (
         [PSCustomObject]$State,
