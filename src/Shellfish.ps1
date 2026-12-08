@@ -30,7 +30,30 @@ param (
   [string]$InputPath
   )
 
+function Invoke-Interpreter
+{
+  param (
+        [string]$Code
+    )
 
+  $Tokens = Get-Tokens -File $Code -FileName "" -ErrorHandler $ErrorHandler
+
+  #skip nexts step if had error
+  if ($ErrorHandler.HadError)
+  {
+    continue;
+  }
+
+  $AST = Get-AST -Tokens $Tokens -FileName "" -ErrorHandler $ErrorHandler
+
+  #skip nexts step if had error
+  if ($ErrorHandler.HadError)
+  {
+    continue;
+  }
+  
+  Write-Output $AST | Format-List
+}
 
 if ($Help)
 {
@@ -82,22 +105,6 @@ else
   while ($true)
   {
     $Code = Read-Host "> "
-    $Tokens = Get-Tokens -File $Code -FileName "" -ErrorHandler $ErrorHandler
-
-    #skip nexts step if had error
-    if ($ErrorHandler.HadError)
-    {
-      continue;
-    }
-
-    $AST = Get-AST -Tokens $Tokens -FileName "" -ErrorHandler $ErrorHandler
-
-    #skip nexts step if had error
-    if ($ErrorHandler.HadError)
-    {
-      continue;
-    }
-    
-    Write-Output $AST | Format-List
+    Invoke-Interpreter -Code $Code
   }
 }
