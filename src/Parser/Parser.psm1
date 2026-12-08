@@ -8,6 +8,7 @@ using module ..\ErrorHandler\ErrorHandler.psd1
 
 . "$PSScriptRoot\Private\Resolve-And.ps1"
 . "$PSScriptRoot\Private\Resolve-Command.ps1"
+. "$PSScriptRoot\Private\Get-Node.ps1"
 . "$PSScriptRoot\Private\Resolve-Or.ps1"
 
 function Get-AST
@@ -28,13 +29,14 @@ function Get-AST
     {
         $CurrentToken = Get-Next -State $State
 
-        switch ($CurrentToken.Type)
+        $Node = Get-Node -State $State -Token $CurrentToken
+
+        if ($null -eq $Node)
         {
-            String {
-                $Command = Resolve-Command -State $State -CommandToken $CurrentToken -ErrorHandler  $ErrorHandler
-                Add-Node -State $State -Object $Command
-            }
+            continue
         }
+
+        Add-Node -State $State -Object $Node
     }
 
     return $State.AST
