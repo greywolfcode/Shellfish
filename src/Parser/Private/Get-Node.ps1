@@ -17,5 +17,9 @@ function Get-Node
             $Command = Resolve-Command -State $State -CommandToken $Token -ErrorHandler  $ErrorHandler
             return $Command
         }
+        WhileLoop {
+            $Loop = Resolve-WhileLoop -State $State -ErrorHandler $ErrorHandler
+            return $Loop
+        }
     }
 }

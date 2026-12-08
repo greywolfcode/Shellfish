@@ -10,6 +10,7 @@ using module ..\ErrorHandler\ErrorHandler.psd1
 . "$PSScriptRoot\Private\Resolve-Command.ps1"
 . "$PSScriptRoot\Private\Get-Node.ps1"
 . "$PSScriptRoot\Private\Resolve-Or.ps1"
+. "$PSScriptRoot\Private\Resolve-WhileLoop.ps1"
 
 function Get-AST
 {
