@@ -27,7 +27,8 @@ param (
   [switch]$Help,
   [Alias('L')]
   [switch]$License,
-  [string]$InputPath
+  [Alias('F')]
+  [string]$InputFile
   )
 
 function Invoke-Interpreter
@@ -93,9 +94,17 @@ elseif ($License)
   Write-Output "51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA."
 }
 # Run input file
-elseif ($InputPath -ne "")
+elseif ($InputFile -ne "")
 {
+  #if the file doesn't exists, tell the user and exit
+  if ( -not (Test-Path -Path $InputFile -PathType Leaf)) #check specifically for file
+  {
+    Write-Host "File `"$InputFile`" not found"
+    exit 2
+  }
 
+  $Code = Get-Content -Path $InputFile -Raw #using raw flag to get entire file as one string
+  Invoke-Interpreter -Code $Code
 }
 # Run REPL
 else 
