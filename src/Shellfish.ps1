@@ -34,10 +34,11 @@ param (
 function Invoke-Interpreter
 {
   param (
-        [string]$Code
+        [string]$Code,
+        [string]$FileName = ""
     )
 
-  $Tokens = Get-Tokens -File $Code -FileName "" -ErrorHandler $ErrorHandler
+  $Tokens = Get-Tokens -File $Code -FileName $FileName -ErrorHandler $ErrorHandler
 
   #skip nexts step if had error
   if ($ErrorHandler.HadError)
@@ -104,7 +105,7 @@ elseif ($InputFile -ne "")
   }
 
   $Code = Get-Content -Path $InputFile -Raw #using raw flag to get entire file as one string
-  Invoke-Interpreter -Code $Code
+  Invoke-Interpreter -Code $Code -FileName $InputFile
 }
 # Run REPL
 else 
