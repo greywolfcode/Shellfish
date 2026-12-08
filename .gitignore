@@ -1,0 +1,3 @@
+#ignore fish files in src, as any fish files there
+#are just for helping developers, not real code/tests
+src/**/*.fish
