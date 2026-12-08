@@ -29,7 +29,7 @@ function Get-AST
     {
         $CurrentToken = Get-Next -State $State
 
-        $Node = Get-Node -State $State -Token $CurrentToken
+        $Node = Get-Node -State $State -Token $CurrentToken -ErrorHandler $ErrorHandler
 
         if ($null -eq $Node)
         {

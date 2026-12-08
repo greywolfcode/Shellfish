@@ -7,6 +7,7 @@ function Get-Node
 {
     param (
             [PSCustomObject]$State,
+            [ErrorHandler]$ErrorHandler,
             [Token]$Token
         )
 
