@@ -35,6 +35,7 @@ function Invoke-Interpreter
 {
   param (
         [string]$Code,
+        [ErrorHandler]$ErrorHandler,
         [string]$FileName = ""
     )
 
@@ -104,8 +105,10 @@ elseif ($InputFile -ne "")
     exit 2
   }
 
+  $ErrorHandler = [ErrorHandler]::new()
+
   $Code = Get-Content -Path $InputFile -Raw #using raw flag to get entire file as one string
-  Invoke-Interpreter -Code $Code -FileName $InputFile
+  Invoke-Interpreter -Code $Code -ErrorHandler $ErrorHandler -FileName $InputFile 
 }
 # Run REPL
 else 
@@ -115,6 +118,8 @@ else
   while ($true)
   {
     $Code = Read-Host "> "
-    Invoke-Interpreter -Code $Code
+    Invoke-Interpreter -Code $Code -ErrorHandler $ErrorHandler
+
+    $ErroHandler.HadError = $False #reset error handler or it will stop after Lexer on next run
   }
 }
