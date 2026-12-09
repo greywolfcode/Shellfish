@@ -29,15 +29,7 @@ function Resolve-WhileLoop
         return $null
     }
 
-    $Commands = [System.Collections.Generic.List[object]]::new()
-
-    while (-not (Test-NextNodeNode -State $State -Type EndStmt))
-    {
-        $CurrentToken = Get-NextNode -State $State
-        $Node = Get-Node -State $State -Token $CurrentToken -ErrorHandler $ErrorHandler
-
-        $Commands.Add($Node)
-    }
+    $Commands = Resolve-Block -State $State -ErrorHandler $ErrorHandler
 
     $Loop = [WhileLoop]::new($Condition, $Commands)
     return $Loop

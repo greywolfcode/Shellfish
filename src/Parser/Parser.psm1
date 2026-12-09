@@ -7,6 +7,7 @@ using module ..\DataStorage\DataStorage.psd1
 using module ..\ErrorHandler\ErrorHandler.psd1
 
 . "$PSScriptRoot\Private\Resolve-And.ps1"
+. "$PSScriptRoot\Private\Resolve-Block.ps1"
 . "$PSScriptRoot\Private\Resolve-Command.ps1"
 . "$PSScriptRoot\Private\Get-Node.ps1"
 . "$PSScriptRoot\Private\Resolve-Or.ps1"
@@ -30,7 +31,7 @@ function Get-AST
     {
         $CurrentToken = Get-NextNode -State $State
 
-        $Node = Get-Node -State $State -Token $CurrentToken -ErrorHandler $ErrorHandler
+        $Node = Get-Node -State $State -ErrorHandler $ErrorHandler -Token $CurrentToken 
 
         if ($null -eq $Node)
         {
