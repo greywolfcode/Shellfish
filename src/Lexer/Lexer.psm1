@@ -201,7 +201,7 @@ function Get-Tokens
                     }
                     while ($State.Index -le $File.Length)
                     {
-                        if ($EndStringChars -contains (GShow-NextToken -State $State -File $File))
+                        if ($EndStringChars -contains (Show-NextToken -State $State -File $File))
                         {
                             break
                         }
