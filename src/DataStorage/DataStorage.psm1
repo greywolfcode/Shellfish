@@ -130,22 +130,22 @@ class OrCommand
     }
 }
 
-class WhileLoop
-{
-    [object]$Condition
-    [System.Collections.Generic.List[object]]$Commands
-
-    WhileLoop([object]$Condition, [System.Collections.Generic.List[object]]$Commands) {
-        $this.Condition = $Condition
-        $this.Commands = $Commands
-    }
-}
-
 class Block 
 {
     [System.Collections.Generic.List[object]]$Commands
 
     Block([System.Collections.Generic.List[object]]$Commands) {
+        $this.Commands = $Commands
+    }
+}
+
+class WhileLoop
+{
+    [object]$Condition
+    [Block]$Commands
+
+    WhileLoop([object]$Condition, [Block]$Commands) {
+        $this.Condition = $Condition
         $this.Commands = $Commands
     }
 }
