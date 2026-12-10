@@ -1,6 +1,6 @@
 # Journal
 
-### Total Time: 14hr 33min
+### Total Time: 16hr 34min
 
 ---
 
@@ -161,3 +161,29 @@ With that done, the Parser can now handle basic commands, and is one step closer
 
 
 ![Parser Output](./journal_seven_commands.png)
+
+
+## Journal 8 - Blocks
+
+### Time: 2hr 01 min
+
+
+Two more nodes were added to the Parser in this session: while loops and basic blocks, and a bunch of smaller changes were made to support those.
+
+
+The first smaller change was getting out of the REPL and adding file support. With basic Lexing, there wasn't really a reason to do this, as I wasn't using many multiline commands. (As it turns out, I forgot to add the `begin` as a keyword because of this. Oops.). However, blocks and loops are easier to type out and test by running them from files. Files can now be running by passing a -F flag to the file when it is run. In order to do this, I moved the interpreter running into a separate function so it can be reused. An interesting fact about PowerShell is that in script files, functions have to be declared before they're used, so I had to place this new function at the top of the file. In the modules that make up the Lexer and parser, this is not the case, and all the helper functions are at the bottom.
+
+
+A small note with file handling is that I have .gitignored any .fish scripts in the src folder. This is because those files are not actual code in the project, and instead are random scripts used to make sure the code is working. As they are also not full standardised tests, I have opted to leave them out. 
+
+
+Another small change I made was to rename the Parser and Lexer helper functions. I was originally using "Get-Next", "Test-Next", etc. for both, but this confused VS Code with which function was which. Now the functions are annotated with "Token" or "Node" respectively to differentiate them.
+
+
+Onto the major changes, the first one was to add while loops. The fish shell doesn't use Booleans like most other languages do, which actually makes parsing them much easier. In fact, ["true"](https://fishshell.com/docs/current/cmds/true.html) and ["false"](https://fishshell.com/docs/current/cmds/false.html) are in the [list of commands fish ships with](https://fishshell.com/docs/current/commands.html), and just set the error status of the last command. This means I can just reuse the command parser for getting the loop condition. This is also the first time I implemented block parsing, which just loops until it finds an "end" block.
+
+
+The second node added was the begin...end blocks. For these I moved the block parsing from the while loop parsing into a separate file. It does essentially the same thing as it did before, but now return a block. It was while working on this section that I had one of the simplest but longest bugs during the project. I was testing a block, and the print out printing two commands. I spent a long time digging through the code trying to figure out where they were coming from. I had two commands inside my block, and so assumed that the block parsing was now broken, and it wasn't paring everything between the begin and end tokens. After tracing through the code and reviewing the block parsing code, I could find no error. Eventually I realised that as the block parsing had originally been part of the while loop parsing, and so was returning a list of commands not a Block object. Once I realised this, it was a simple fix. I made while loops also store a block object, not a List of Commands, both so the block parser could return a Block object, and I'm hoping it will mean I only have to ahve one function for interpreting blocks in the Interpreter. 
+
+
+![Parser Output](./journal_eight_blocks.png)
