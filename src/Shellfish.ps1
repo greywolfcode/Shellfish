@@ -120,6 +120,6 @@ else
     $Code = Read-Host "> "
     Invoke-Interpreter -Code $Code -ErrorHandler $ErrorHandler
 
-    $ErroHandler.HadError = $False #reset error handler or it will stop after Lexer on next run
+    $ErrorHandler.HadError = $False #reset error handler or it will stop after Lexer on next run
   }
 }
