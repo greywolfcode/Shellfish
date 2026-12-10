@@ -24,7 +24,11 @@ function Resolve-Block
         $CurrentToken = Get-NextNode -State $State
         $Node = Get-Node -State $State -Token $CurrentToken -ErrorHandler $ErrorHandler
 
-        $Commands.Add($Node)
+        #handle non-error tokens that aren't nodes (i.e. extra newlines)
+        if ($null -ne $Node)
+        {
+            $Commands.Add($Node)
+        }
 
         if ($State.Index -ge $State.Tokens.Count)
         {
@@ -33,5 +37,7 @@ function Resolve-Block
         }
     }
 
-    return $Commands
+    $Block = [Block]::new($Commands)
+
+    return $Block
 }
