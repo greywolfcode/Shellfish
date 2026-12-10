@@ -49,7 +49,7 @@ enum TokenType
     BreakStmt
     ContinueStmt
 
-    #clokcs
+    #blocks
     BeginStmt
 
     #blocks - fucntions, if, loops, etc.
@@ -137,6 +137,15 @@ class WhileLoop
 
     WhileLoop([object]$Condition, [System.Collections.Generic.List[object]]$Commands) {
         $this.Condition = $Condition
+        $this.Commands = $Commands
+    }
+}
+
+class Block 
+{
+    [System.Collections.Generic.List[object]]$Commands
+
+    Block([System.Collections.Generic.List[object]]$Commands) {
         $this.Commands = $Commands
     }
 }

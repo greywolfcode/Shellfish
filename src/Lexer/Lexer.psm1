@@ -25,6 +25,7 @@ $Keywords = @{
     "in" = "InExpr"
     "break" = "BreakStmt"
     "continue" = "ContinueStmt"
+    "begin" = "BeginStmt"
     "end" = "EndStmt"
 }
 

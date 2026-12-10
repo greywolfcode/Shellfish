@@ -6,10 +6,10 @@
 function Get-Node
 {
     param (
-            [PSCustomObject]$State,
-            [ErrorHandler]$ErrorHandler,
-            [Token]$Token
-        )
+        [PSCustomObject]$State,
+        [ErrorHandler]$ErrorHandler,
+        [Token]$Token
+    )
 
     switch ($Token.Type)
     {
@@ -21,5 +21,22 @@ function Get-Node
             $Loop = Resolve-WhileLoop -State $State -ErrorHandler $ErrorHandler
             return $Loop
         }
+        BeginStmt {
+
+            #needs to be followed by newlien or semicolon to be valid
+            if (-not ((Test-NextNode -State $State -Type NewLine) -or 
+                  (Test-NextNode -State $State -Type NewLine))
+               )
+            {
+                $ErrorHandler.ReportError($State.Tokens[$State.Index], "Unexpected token `"$((Get-NextNode -State $State).Lexeme)`"")
+                return $null
+            }
+
+            $Block = Resolve-Block -State $State -ErrorHandler $ErrorHandler
+
+            return $Block
+        }
     }
-}
+
+    return $null
+}  
