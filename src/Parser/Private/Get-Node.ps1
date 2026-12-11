@@ -36,6 +36,12 @@ function Get-Node
 
             return $Block
         }
+
+        #The below types throw an error
+        ElseStmt {
+            $ErrorHandler.ReportError($State.Tokens[$State.Index], "Unexpected `"else`" outside if statment")
+            return $null
+        }
     }
 
     return $null
