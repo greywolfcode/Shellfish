@@ -7,7 +7,8 @@ function Resolve-Block
 {
     param (
         [PSCustomObject]$State,
-        [ErrorHandler]$ErrorHandler 
+        [ErrorHandler]$ErrorHandler,
+        [bool]$AllowElse = $false
     )
 
     $Commands = [System.Collections.Generic.List[object]]::new()
@@ -19,7 +20,9 @@ function Resolve-Block
     }
 
     #The caller has already found the beginning of the block, so only need to check for the end
-    while (-not (Test-NextNode -State $State -Type EndStmt))
+    while (-not (Test-NextNode -State $State -Type EndStmt) -and
+           (-not ($AllowElse -and (Test-NextNode -State $State -Type ElseStmt))) #handle if statments ending a block with else
+          )
     {
         $CurrentToken = Get-NextNode -State $State
         $Node = Get-Node -State $State -Token $CurrentToken -ErrorHandler $ErrorHandler
