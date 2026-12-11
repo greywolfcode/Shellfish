@@ -53,6 +53,14 @@ function Get-NextNode
     $State.Index += 1
     return $State.Tokens[($State.Index - 1)]
 }
+function Get-PreviousNode
+{
+    param (
+        [PSCustomObject]$State
+    )
+
+    return $State.Tokens[($State.Index - 1)]
+}
 function Add-Node
 {
     param (
