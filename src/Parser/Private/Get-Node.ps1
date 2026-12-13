@@ -36,6 +36,10 @@ function Get-Node
 
             return $Block
         }
+        IfStmt {
+            $IfBlock = Resolve-If -State $State -ErrorHandler $ErrorHandler
+            return $IfBlock
+        }
 
         #The below types throw an error
         ElseStmt {

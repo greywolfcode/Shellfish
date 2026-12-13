@@ -149,3 +149,16 @@ class WhileLoop
         $this.Commands = $Commands
     }
 }
+
+class IfStatment 
+{
+    [object]$Condition
+    [Block]$TrueCommands
+    [Block]$FalseCommands # "else if" is syntactic sugar for making a nested if inside the else block
+
+    IfStatment([object]$Condition, [Block]$TrueCommands, [Block]$FalseCommands) {
+        $this.Condition = $Condition
+        $this.TrueCommands = $TrueCommands
+        $this.FalseCommands = $FalseCommands
+    }
+}
