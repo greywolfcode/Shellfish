@@ -13,6 +13,8 @@ using module ..\ErrorHandler\ErrorHandler.psd1
 . "$PSScriptRoot\Private\Resolve-If.ps1"
 . "$PSScriptRoot\Private\Resolve-Or.ps1"
 . "$PSScriptRoot\Private\Resolve-WhileLoop.ps1"
+. "$PSScriptRoot\Private\Resolve-Function.ps1"
+
 
 function Get-AST
 {

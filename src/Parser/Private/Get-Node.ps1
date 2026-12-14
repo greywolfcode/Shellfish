@@ -46,6 +46,10 @@ function Get-Node
 
             return [NotCommand]::new($Command)
         }
+        Func {
+            $Function = Resolve-Function -State $State -ErrorHandler $ErrorHandler
+            return $Function
+        }
 
         #The below types throw an error
         ElseStmt {
