@@ -40,6 +40,12 @@ function Get-Node
             $IfBlock = Resolve-If -State $State -ErrorHandler $ErrorHandler
             return $IfBlock
         }
+        Not {
+            $CommandToken = Get-NextNode -State $State
+            $Command = Resolve-Command -State $State -CommandToken $CommandToken -ErrorHandler  $ErrorHandler
+
+            return [NotCommand]::new($Command)
+        }
 
         #The below types throw an error
         ElseStmt {
