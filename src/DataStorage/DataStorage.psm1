@@ -171,3 +171,14 @@ class IfStatment
         $this.FalseCommands = $FalseCommands
     }
 }
+
+class FunctionDclr 
+{
+    [string]$Name
+    [Block]$Commands
+
+    FunctionDclr([string]$Commands, [Block]$Name) {
+        $this.Name = $Name
+        $this.Commands = $Commands
+    }
+}
