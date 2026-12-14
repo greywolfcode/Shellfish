@@ -130,6 +130,15 @@ class OrCommand
     }
 }
 
+class NotCommand
+{
+    [object]$Command
+
+    NotCommand([object]$Command) {
+        $this.Command = $Command
+    }
+}
+
 class Block 
 {
     [System.Collections.Generic.List[object]]$Commands
