@@ -1,6 +1,6 @@
 # Journal
 
-### Total Time: 16hr 34min
+### Total Time: 17hr 53min
 
 ---
 
@@ -183,7 +183,24 @@ Another small change I made was to rename the Parser and Lexer helper functions.
 Onto the major changes, the first one was to add while loops. The fish shell doesn't use Booleans like most other languages do, which actually makes parsing them much easier. In fact, ["true"](https://fishshell.com/docs/current/cmds/true.html) and ["false"](https://fishshell.com/docs/current/cmds/false.html) are in the [list of commands fish ships with](https://fishshell.com/docs/current/commands.html), and just set the error status of the last command. This means I can just reuse the command parser for getting the loop condition. This is also the first time I implemented block parsing, which just loops until it finds an "end" block.
 
 
-The second node added was the begin...end blocks. For these I moved the block parsing from the while loop parsing into a separate file. It does essentially the same thing as it did before, but now return a block. It was while working on this section that I had one of the simplest but longest bugs during the project. I was testing a block, and the print out printing two commands. I spent a long time digging through the code trying to figure out where they were coming from. I had two commands inside my block, and so assumed that the block parsing was now broken, and it wasn't paring everything between the begin and end tokens. After tracing through the code and reviewing the block parsing code, I could find no error. Eventually I realised that as the block parsing had originally been part of the while loop parsing, and so was returning a list of commands not a Block object. Once I realised this, it was a simple fix. I made while loops also store a block object, not a List of Commands, both so the block parser could return a Block object, and I'm hoping it will mean I only have to ahve one function for interpreting blocks in the Interpreter. 
+The second node added was the begin...end blocks. For these I moved the block parsing from the while loop parsing into a separate file. It does essentially the same thing as it did before, but now return a block. It was while working on this section that I had one of the simplest but longest bugs during the project. I was testing a block, and the print out printing two commands. I spent a long time digging through the code trying to figure out where they were coming from. I had two commands inside my block, and so assumed that the block parsing was now broken, and it wasn't paring everything between the begin and end tokens. After tracing through the code and reviewing the block parsing code, I could find no error. Eventually I realised that as the block parsing had originally been part of the while loop parsing, and so was returning a list of commands not a Block object. Once I realised this, it was a simple fix. I made while loops also store a block object, not a List of Commands, both so the block parser could return a Block object, and I'm hoping it will mean I only have to have one function for interpreting blocks in the Interpreter. 
 
 
 ![Parser Output](./journal_eight_blocks.png)
+
+
+## Journal 9 - If Statements
+
+### Time: 1hr 19min
+
+
+This is a slightly shorter session, but if statement parsing is now complete.
+
+
+This session was mainly filled with small uninteresting bugs. However, there was one that pointed out a flaw in making a recursive decent parser. The way the parser handles "else if" statements is to place the next if statement into the else block. It is essentially the same thing, just with more nesting. Doing it this way simplifies the design, as the class for storing if statements only has to have a field for the if block and else block, not a variable number of "else if"s. However, as I was testing the if else if parsing, I was getting strange end of file errors. As it turns out, my mental model of the recursion has missed a step. How the original program worked was that if an else block was detected, Resolve-Block would be called. I thought that this would find the next IfStmt token, creating the else if. This worked, but I had neglected to think about the fact that calling Resolve-Block would cause it to look for a block, and it calling Resolve-If would cause it to look for another block. TO fix this, I had to check if there was an IfStmt token, and directly call Resolve-If
+
+
+The moral of the story is that recursive decent parsing is a nice method, but you need to keep track of what functions are being called and when.
+
+
+![Parser Output](./journal_nine_if.png)
