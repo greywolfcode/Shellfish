@@ -177,7 +177,7 @@ class FunctionDclr
     [string]$Name
     [Block]$Commands
 
-    FunctionDclr([string]$Commands, [Block]$Name) {
+    FunctionDclr([string]$Name, [Block]$Commands) {
         $this.Name = $Name
         $this.Commands = $Commands
     }
