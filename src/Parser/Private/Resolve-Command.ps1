@@ -16,7 +16,7 @@ function Resolve-Command
     while ($State.Index -lt $State.Tokens.Count)
     {
         $CurrentToken = Get-NextNode -State $State
-        if (($CurrentToken.Type -eq [TokenType]::SemiColon) -or ($CurrentToken.Type -eq [TokenType]::NewLine))
+        if (($CurrentToken.Type -eq [TokenType]::SemiColon) -or ($CurrentToken.Type -eq [TokenType]::NewLine) -or ($CurrentToken.Type -eq [TokenType]::RightRoundBracket))
         {
             break
         }
