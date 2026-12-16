@@ -19,19 +19,19 @@ function Resolve-Expansion
     }
 
     #dereference operator
-    elseif (Test-NextNode -State $State -Type String)
+    elseif (Test-NextNode -State $State -Type DollarSign)
     {
         if (-not (Test-NextNode -State $State -Type String))
         {
             $CurrentToken = Get-NextNode -State $State
 
-            $ErrorHandler.ReportError($CurrentToken, "Invalid variable name `"$(CurrentToken.Type)`"")
+            $ErrorHandler.ReportError($CurrentToken, "Invalid variable name `"$($CurrentToken.Type)`"")
             return $null
         }
 
         $Name = Get-PreviousNode -State $State
 
-        return [DereferenceOperator]::new($Name)
+        return [DereferenceOperator]::new($Name.Lexeme)
     }
 
     #variable expansion
@@ -39,7 +39,7 @@ function Resolve-Expansion
     {
         $VariableName = Get-PreviousNode -State $State
 
-        return [VariableExpansion]::new($VariableName)
+        return [VariableExpansion]::new($VariableName.Lexeme)
     }
 
     #invalid
@@ -47,7 +47,7 @@ function Resolve-Expansion
     {
         $CurrentToken = Get-NextNode -State $State
 
-        $ErrorHandler.ReportError($CurrentToken, "Invalid variable name `"$(CurrentToken.Type)`"")
+        $ErrorHandler.ReportError($CurrentToken, "Invalid variable name `"$($CurrentToken.Lexeme)`"")
         return $null
     }
 }
