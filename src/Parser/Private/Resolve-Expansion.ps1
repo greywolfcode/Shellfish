@@ -14,7 +14,8 @@ function Resolve-Expansion
     if (Test-NextNode -State $State -Type LeftRoundBracket)
     {
         $Expansion = Resolve-RoundBrackets  -State $State -ErrorHandler $ErrorHandler
-        return $Expansion
+        $ExpansionObj = [CommandExpansion]::new($Expansion)
+        return $ExpansionObj
     }
 
     #dereference operator
