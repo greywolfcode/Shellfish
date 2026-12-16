@@ -182,3 +182,12 @@ class FunctionDclr
         $this.Commands = $Commands
     }
 }
+
+class VariableExpansion
+{
+    [string]$Name
+
+    VariableExpansion([string]$Name) {
+        $this.Name = $Name
+    }
+}
