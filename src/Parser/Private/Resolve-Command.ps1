@@ -26,6 +26,9 @@ function Resolve-Command
             String {
                 $Flags.Add($CurrentToken.Lexeme)
             }
+            DollarSign {
+                return Resolve-Expansion -State $State -ErrorHandler $ErrorHandler
+            }
         }
     }
 
