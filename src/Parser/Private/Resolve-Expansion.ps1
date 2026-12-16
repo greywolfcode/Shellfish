@@ -21,9 +21,17 @@ function Resolve-Expansion
     #dereference operator
     elseif (Test-NextNode -State $State -Type String)
     {
-        $VariableName = Get-PreviousNode -State $State
+        if (-not (Test-NextNode -State $State -Type String))
+        {
+            $CurrentToken = Get-NextNode -State $State
 
-        return [VariableExpansion]::new($VariableName)
+            $ErrorHandler.ReportError($CurrentToken, "Invalid variable name `"$(CurrentToken.Type)`"")
+            return $null
+        }
+
+        $Name = Get-PreviousNode -State $State
+
+        return [DereferenceOperator]::new($Name)
     }
 
     #variable expansion

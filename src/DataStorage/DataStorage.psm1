@@ -200,3 +200,12 @@ class CommandExpansion
         $this.Commands = $Commands
     }
 }
+
+class DereferenceOperator
+{
+    [string]$Name
+
+    DereferenceOperator([string]$Name) {
+        $this.Name = $Name
+    }
+}
