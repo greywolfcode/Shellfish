@@ -7,16 +7,16 @@ function Resolve-Expansion
 {
     param (
         [PSCustomObject]$State,
-        [Token]$CommandToken, #the main parser loop has already gotten the command's token
         [ErrorHandler]$ErrorHandler 
     )
 
     #command expansion
     if (Test-NextNode -State $State -Type LeftRoundBracket)
     {
-
+        $Expansion = Resolve-RoundBrackets  -State $State -ErrorHandler $ErrorHandler
+        return $Expansion
     }
-    
+
     #dereference operator
     elseif (Test-NextNode -State $State -Type String)
     {

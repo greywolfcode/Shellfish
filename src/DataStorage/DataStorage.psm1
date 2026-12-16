@@ -191,3 +191,12 @@ class VariableExpansion
         $this.Name = $Name
     }
 }
+
+class CommandExpansion
+{
+    [System.Collections.Generic.List[object]]$Commands
+
+    CommandExpansion([System.Collections.Generic.List[object]]$Commands) {
+        $this.Commands = $Commands
+    }
+}
