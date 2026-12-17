@@ -171,7 +171,7 @@ function Get-Tokens
             }
             '"' {
                 $Location = $State.Index
-                $String = Resolve-DoubleQuotes -State $State -File $File
+                $String = Resolve-DoubleQuotes -State $State -File $File -FileName $FileName -ErrorHandler $ErrorHandler
                 Add-Token -State $State -FileName $FileName -File $File -Lexeme $String -Location $Location -Type DoubleQuoteString
             }
             '\t' { continue }

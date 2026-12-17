@@ -7,9 +7,11 @@ function Resolve-DoubleQuotes
 {
     param (
         [PSCustomObject]$State,
-        [string]$File
+        [string]$File,
+        [string] $FileName,
+        [ErrorHandler]$ErrorHandler
     )
-    $Output = [System.Collections.Generic.List[string]]::new()
+    $Output = [System.Collections.Generic.List[object]]::new() #command expansion needs to hold tokens
     $String = [System.Text.StringBuilder]::new()
     
     while (($State.Index -le $File.Length) -and (-not (Test-NextToken -State $State -File $File -Char '"')))
@@ -51,13 +53,23 @@ function Resolve-DoubleQuotes
             $String.Append($Char)
             if (Test-NextToken -State $State -File $File -Char '(') #comamnd expansion
             {
-                $String.Append('(')
+                $Output.Add('$(')
+
+                $String.Clear()
+
+                #covnert entire expansion to "file"
                 while (($State.Index -le $File.Length) -and (-not (Test-NextToken -State $State -File $File -Char ')'))) #TODO - handle end of string with error
                 {
                     $Char = Get-NextToken -State $State -File $File
                     $String.Append($Char)
                 }
-                $String.Append(")") #attach closing bracket
+
+                #use lexer to process the commands in expansion
+                $CommandTokens = Get-Tokens -File $String.ToString() -FileName $FileName -ErrorHandler $ErrorHandler
+
+                $Output.Add($CommandTokens)
+
+                $Output.Add(")") #attach closing bracket
             }
             else #variable expansion
             {
