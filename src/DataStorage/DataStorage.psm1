@@ -209,3 +209,12 @@ class DereferenceOperator
         $this.Name = $Name
     }
 }
+
+class DoubleQuoteString
+{
+    [System.Collections.Generic.List[object]]$Parts #needs to store expansion objects and normal strings
+
+    DoubleQuoteString([System.Collections.Generic.List[object]]$Parts) {
+        $this.Parts = $Parts
+    }
+}
