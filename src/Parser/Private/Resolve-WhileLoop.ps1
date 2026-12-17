@@ -18,7 +18,7 @@ function Resolve-WhileLoop
 
     $CurrentToken = Get-NextNode -State $State
 
-    if ($CurrentToken.Type -eq "String")
+    if (($CurrentToken.Type -eq "String") -or ($CurrentToken.Type -eq "SingleQuoteString"))
     {
         #condition is just a normal command in fish
         $Condition = Resolve-Command -State $State -CommandToken $CurrentToken -ErrorHandler  $ErrorHandler

@@ -11,6 +11,15 @@ function Resolve-Command
         [ErrorHandler]$ErrorHandler 
     )
 
+    if ($CommandToken.Type -eq "DoubleQuoteString")
+    {
+
+    }
+    else 
+    {
+        $CommandName = $CommandToken.Lexeme    
+    }
+
     $Flags = [System.Collections.Generic.List[string]]::new()
 
     while ($State.Index -lt $State.Tokens.Count)
@@ -26,13 +35,16 @@ function Resolve-Command
             String {
                 $Flags.Add($CurrentToken.Lexeme)
             }
+            SingleQuoteString {
+                $Flags.Add($CurrentToken.Lexeme)
+            }
             DollarSign {
                 return Resolve-Expansion -State $State -ErrorHandler $ErrorHandler
             }
         }
     }
 
-    $Command = [Command]::new($CommandToken, $CommandToken.Lexeme, $Flags.ToArray())
+    $Command = [Command]::new($CommandToken, $CommandName, $Flags.ToArray())
 
     #check for following and/or
     if ($State.Index -lt $State.Tokens.Count)
