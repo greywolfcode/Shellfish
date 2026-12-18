@@ -13,7 +13,7 @@ function Resolve-Command
 
     if ($CommandToken.Type -eq "DoubleQuoteString")
     {
-
+        $CommandName =  Resolve-DoubleQuoteString -State $State -Token $CommandToken -ErrorHandler $ErrorHandler
     }
     else 
     {
@@ -37,6 +37,10 @@ function Resolve-Command
             }
             SingleQuoteString {
                 $Flags.Add($CurrentToken.Lexeme)
+            }
+            DoubleQuoteString {
+                $StringData = Resolve-DoubleQuoteString -State $State -Token $CurrentToken -ErrorHandler $ErrorHandler
+                $Flags.Add($StringData)
             }
             DollarSign {
                 return Resolve-Expansion -State $State -ErrorHandler $ErrorHandler

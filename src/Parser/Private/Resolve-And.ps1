@@ -27,6 +27,10 @@ function Resolve-And
             $Command = Resolve-Command -State $State -CommandToken $Token -ErrorHandler  $ErrorHandler
             return $Command
         }
+        DoubleQuoteString {
+            $Command = Resolve-Command -State $State -CommandToken $Token -ErrorHandler  $ErrorHandler
+            return $Command
+        }
         default {
             $ErrorHandler.ReportError($CommandOne.Token, "Expected command, but found token `"$($CurrentToken.Lexeme)`"")
         }

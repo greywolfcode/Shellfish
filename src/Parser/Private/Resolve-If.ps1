@@ -18,7 +18,7 @@ function Resolve-If
 
     $CurrentToken = Get-NextNode -State $State
 
-    if (($CurrentToken.Type -eq "String") -or ($CurrentToken.Type -eq "SingleQuoteString"))
+    if (($CurrentToken.Type -eq "String") -or ($CurrentToken.Type -eq "SingleQuoteString") -or ($CurrentToken.Type -eq "DoubleQuoteString"))
     {
         #condition is just a normal command in fish
         $Condition = Resolve-Command -State $State -CommandToken $CurrentToken -ErrorHandler  $ErrorHandler

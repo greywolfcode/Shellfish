@@ -16,6 +16,7 @@ using module ..\ErrorHandler\ErrorHandler.psd1
 . "$PSScriptRoot\Private\Resolve-Function.ps1"
 . "$PSScriptRoot\Private\Resolve-Expansion.ps1"
 . "$PSScriptRoot\Private\Resolve-RoundBrackets.ps1"
+. "$PSScriptRoot\Private\Resolve-DoubleQuoteString.ps1"
 
 
 
