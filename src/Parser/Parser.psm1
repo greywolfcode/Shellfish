@@ -54,11 +54,23 @@ function Get-AST
 function Get-NextNode
 {
     param (
-        [PSCustomObject]$State
+        [PSCustomObject]$State,
+        [bool]$IncludeWhitespace = $false #typically don't care about whitespace
     )
 
+    $OutputToken = $State.Tokens[($State.Index)]
     $State.Index += 1
-    return $State.Tokens[($State.Index - 1)]
+
+    if (-not $IncludeWhitespace)
+    {
+        while ($OutputToken.Type -eq "Space")
+        {
+            $OutputToken = $State.Tokens[($State.Index)]
+            $State.Index += 1
+        }
+    }
+
+    return $OutputToken
 }
 function Get-PreviousNode
 {
