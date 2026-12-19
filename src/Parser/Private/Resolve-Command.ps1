@@ -45,6 +45,25 @@ function Resolve-Command
             DollarSign {
                 return Resolve-Expansion -State $State -ErrorHandler $ErrorHandler
             }
+            Tilde {
+                if (Test-NextNode -State $State -Type String)
+                {
+                    $Token = Get-PreviousNode -State $State 
+                    $Flag = "$HOME$($Token.Lexeme)"
+                }
+                elseif (Test-NextNode -State $State -Type SingleQuoteString)
+                {
+                    $Token = Get-PreviousNode -State $State 
+                    $Flag = "$HOME$($Token.Lexeme)"
+                }
+                elseif (Test-NextNode -State $State -Type DoubleQuoteString)
+                {
+                    $Token = Get-PreviousNode -State $State 
+                    $Flag = "$HOME$(Resolve-DoubleQuoteString -State $State -Token $CurrentToken -ErrorHandler $ErrorHandler)"
+                }
+
+                $Flags.Add($Flag)
+            }
         }
     }
 
