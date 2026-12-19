@@ -174,8 +174,12 @@ function Get-Tokens
                 $String = Resolve-DoubleQuotes -State $State -File $File -FileName $FileName -ErrorHandler $ErrorHandler
                 Add-Token -State $State -FileName $FileName -File $File -Lexeme $String -Location $Location -Type DoubleQuoteString
             }
-            '\t' { continue }
-            ' ' { continue }
+            '\t' {
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme '   ' -Type Space
+            }
+            ' ' {
+                Add-Token -State $State -FileName $FileName -File $File -Lexeme ' ' -Type Space
+            }
             default {
                 $String = [System.Text.StringBuilder]::new()
                 $Location = $State.Index

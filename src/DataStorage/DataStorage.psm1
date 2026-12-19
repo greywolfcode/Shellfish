@@ -76,6 +76,7 @@ enum TokenType
 
     #spacing
     Newline
+    Space
 }
 
 class Token 
