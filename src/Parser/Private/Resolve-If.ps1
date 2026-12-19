@@ -23,9 +23,16 @@ function Resolve-If
         #condition is just a normal command in fish
         $Condition = Resolve-Command -State $State -CommandToken $CurrentToken -ErrorHandler  $ErrorHandler
     }
+    elseif ($CurrentToken.Type -eq "Not")
+    {
+        $CommandToken = Get-NextNode -State $State
+        $Command = Resolve-Command -State $State -CommandToken $CommandToken -ErrorHandler  $ErrorHandler
+
+        $Condition = [NotCommand]::new($Command)
+    }
     else 
     {
-        $ErrorHandler.ReportError($CurrentToken, "Expected command, but `"$(CurrentToken.Type)`"")
+        $ErrorHandler.ReportError($CurrentToken, "Expected command, but found `"$($CurrentToken.Type)`"")
         return $null
     }
 
