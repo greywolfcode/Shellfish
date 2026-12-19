@@ -1,6 +1,6 @@
 # Journal
 
-### Total Time: 17hr 53min
+### Total Time: 20hr 33min
 
 ---
 
@@ -204,3 +204,23 @@ The moral of the story is that recursive decent parsing is a nice method, but yo
 
 
 ![Parser Output](./journal_nine_if.png)
+
+
+## Journal 10 - Many Nodes
+
+### Time: 2hr 40min
+
+
+Basic nodes are starting to go faster. In this session I implemented seven nodes - not commands, function declarations, variable expansion, command expansion, the dereference operator, single quoted strings, and double quoted strings.
+
+
+The majority of these were (mostly) simple to implement. Not commands are just followed with command detection. Function declarations are just blocks that have a name attached. Variable expansion, command expansion, and the dereference operator all use the dollar sign as the identifying token, but are mostly made up of identifying the next token for name or parsing the inside commands normally. Even single quoted strings are fairly simple, as the Lexer already parses the escape codes. However, adding the double quoted strings had some interesting complications.
+
+
+Double quoted strings can contain both variable expansions and command expansions. The was the Lexer was handling those was to split the string into pieces, separating when it identified the dollar sign signaling an expansion. This posed a problem for command expansion, as the commands inside would need to be lexed and parsed , but the Lexer was just sending them back as a string. My first thought to solve this problem was to call the Lexer from the Parser, where I could lex and parse the commands in one step. However, this option had a major downside of requiring importing the Lexer into the Parser. I would prefer to limit imports to keep the program simpler, so I looked for another solution.
+
+
+Eventually, I decided to still lex and parse the command tokens, but to split it between the Lexer and Parser. In the current implementation, the Lexer lexes the commands and returns a list of Tokens. The Parser can then parse those tokens with no import required. There is one major downside to this implementation, which is that the error handling will mess up the line numbers if the commands contain any errors. As I suspect that having large, complicated commands expanded in strings is not common practice, I felt this was a reasonable trade off for the simplicity of the final implementation.
+
+
+![Parser Output](./journal_ten_lots.png)
